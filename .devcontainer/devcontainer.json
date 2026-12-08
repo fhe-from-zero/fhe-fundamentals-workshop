@@ -1,20 +1,39 @@
 {
   "name": "FHE Fundamentals Workshop",
-  "build": { "dockerfile": "../Dockerfile", "context": ".." },
-  "hostRequirements": { "cpus": 2, "memory": "8gb" },
-  "forwardPorts": [8501],
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "forwardPorts": [
+    8501
+  ],
   "portsAttributes": {
-    "8501": { "label": "Case study dashboard", "onAutoForward": "openBrowser" }
+    "8501": {
+      "label": "Case study dashboard",
+      "onAutoForward": "openBrowser"
+    }
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python"],
+      "extensions": [
+        "ms-python.python"
+      ],
       "settings": {
         "terminal.integrated.fontSize": 16,
         "editor.fontSize": 16,
-        "workbench.startupEditor": "readme"
+        "workbench.startupEditor": "readme",
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
       }
     }
   },
-  "postAttachCommand": "cat .devcontainer/welcome.txt"
+  "postAttachCommand": "cat .devcontainer/welcome.txt",
+  "remoteEnv": {
+    "PATH": "/opt/venv/bin:${containerEnv:PATH}",
+    "VIRTUAL_ENV": "/opt/venv"
+  },
+  "overrideCommand": true
 }

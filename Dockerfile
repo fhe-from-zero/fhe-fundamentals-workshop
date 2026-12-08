@@ -4,18 +4,23 @@
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    PIP_BREAK_SYSTEM_PACKAGES=1 \
     PIP_NO_CACHE_DIR=1 \
-    PYTHONUNBUFFERED=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1 \
+    VIRTUAL_ENV=/opt/venv \
+    PATH=/opt/venv/bin:$PATH
 
+# System Python 3.12 (Ubuntu 24.04) + a separate virtual environment for the workshop libraries,
+# so pip never touches Ubuntu's own Python packages.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 python3-pip git ca-certificates libgomp1 \
+ && apt-get install -y --no-install-recommends python3 python3-venv git ca-certificates libgomp1 curl \
  && rm -rf /var/lib/apt/lists/* \
- && ln -sf /usr/bin/python3 /usr/local/bin/python
+ && python3 -m venv /opt/venv
 
 WORKDIR /workshop
 COPY requirements.txt .
-RUN pip3 install -r requirements.txt
+RUN pip install -r requirements.txt \
+ && python -c "import openfhe; print('OpenFHE', openfhe.__version__, 'installed')"
 COPY . .
 
 EXPOSE 8501
