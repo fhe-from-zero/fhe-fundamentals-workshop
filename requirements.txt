@@ -1,0 +1,9 @@
+# Tested with Python 3.12 on Ubuntu 24.04 (the Docker / Codespaces image).
+# The openfhe wheel on PyPI is built for Python 3.12 on Ubuntu 24.04.
+openfhe==1.6.1.0.24.4
+numpy==2.5.5
+pandas==3.1.2
+scikit-learn==1.9.1
+rich==15.0.0
+streamlit==1.68.0
+plotly==7.2.0

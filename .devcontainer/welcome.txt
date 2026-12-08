@@ -1,0 +1,13 @@
+
+  ┌──────────────────────────────────────────────────────────────┐
+  │  FHE Fundamentals Workshop · everything is installed         │
+  │                                                              │
+  │  python demos/01_homomorphism.py        RSA and Paillier     │
+  │  python demos/02_noise.py               LWE and noise        │
+  │  python demos/03_openfhe_first_steps.py BFV, CKKS, bootstrap │
+  │  python case_study/run_case_study.py    case study (terminal)│
+  │  streamlit run case_study/app.py        case study dashboard │
+  │                                                              │
+  │  Press Enter to advance a demo, or add --auto to play it.    │
+  └──────────────────────────────────────────────────────────────┘
+

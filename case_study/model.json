@@ -1,0 +1,52 @@
+{
+  "features": {
+    "G1": "first-term grade (0\u201320)",
+    "failures": "past class failures (0\u20133)",
+    "absences": "school absences",
+    "studytime": "weekly study time (1\u20134)",
+    "goout": "going out with friends (1\u20135)",
+    "higher": "wants higher education (yes = 1)",
+    "schoolsup": "extra school support (yes = 1)",
+    "freetime": "free time after school (1\u20135)"
+  },
+  "mean": [
+    10.905063,
+    0.335443,
+    5.696203,
+    2.003165,
+    3.117089,
+    0.943038,
+    0.126582,
+    3.281646
+  ],
+  "std": [
+    3.350978,
+    0.752653,
+    7.520308,
+    0.829987,
+    1.144577,
+    0.232138,
+    0.333032,
+    1.020323
+  ],
+  "coef": [
+    -2.811234,
+    0.192641,
+    0.316374,
+    0.228435,
+    0.220648,
+    -0.008809,
+    -0.126336,
+    0.023688
+  ],
+  "intercept": -1.695112,
+  "threshold": 0.5,
+  "metrics": {
+    "test_students": 79,
+    "accuracy": 0.8354,
+    "precision": 0.8095,
+    "recall": 0.6538,
+    "at_risk_share": 0.3291
+  },
+  "data": "UCI Student Performance (mathematics), Cortez 2008, CC BY 4.0, doi:10.24432/C5TG7T"
+}
