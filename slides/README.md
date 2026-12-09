@@ -1,3 +1,11 @@
 # Slides
 
-The session deck (HTML, with a PDF copy) will be added here before the workshop.
+**Computing on Encrypted Data: Fully Homomorphic Encryption from ground zero**
+Somil Kumar Gupta · School of Computing, DIT University, Dehradun · Faculty Development Programme, December 2026
+
+| File | How to open |
+|---|---|
+| `computing-on-encrypted-data.pdf` | Click it on GitHub to view, or download it. 33 slides. |
+| `computing-on-encrypted-data.html` | Download it and open it in a browser: arrow keys move between slides, **N** shows the speaker notes, and **Full screen** presents. |
+
+The deck follows the same order as the FHE Lab pages (`streamlit run app.py`) and the terminal demos in `demos/` and `case_study/`.

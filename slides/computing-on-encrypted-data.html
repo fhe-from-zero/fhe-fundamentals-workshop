@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Computing on Encrypted Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, rigorous lecture for CSE faculty; fundamentals first, one idea per slide
+   IDEA: a lab notebook page; each slide is one problem, its explanation, and the instrument that demonstrates it
+   PICTURE: one working diagram per slide (lock states, equations with noise, budget bars, pipeline, client/server)
+   COLOUR and TYPE: deep teal (#0F766E) strip, slate ink, white page, amber accent for demo cues; Inter + JetBrains Mono
+   LAYOUT: 16:9 slides in a snap scroller; section label + title strip on top; diagram and text side by side */
+:root{color-scheme:light;--bg:#fff;--ink:#0F172A;--mut:#475569;--soft:#64748B;--te:#0F766E;--te2:#14B8A6;--zone:#F1F5F9;--line:#CBD5E1;--am:#D97706;--amz:#FEF3C7;--bad:#B91C1C;--ok:#15803D}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#0b1220;color:var(--ink);font:19.5px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance;font-weight:700}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+.deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;height:100%;scroll-snap-align:start;display:flex;flex-direction:column;background:var(--bg);overflow-y:auto;position:relative}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px max(4vw,22px) 14px;border-bottom:4px solid var(--te)}
+.top h2{font-size:clamp(24px,2.6vw,36px);color:var(--ink)}
+.sec{font:700 13px Inter;letter-spacing:.06em;color:var(--te);white-space:nowrap}
+.body{flex:1;display:grid;gap:clamp(16px,2.4vw,36px);padding:clamp(18px,2.6vw,36px) max(4vw,22px) 70px;align-content:center}
+.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g64{grid-template-columns:minmax(0,6fr) minmax(0,4fr)}.g46{grid-template-columns:minmax(0,4fr) minmax(0,6fr)}
+.p{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,1.5vw,22px)}
+.p h3{font-size:21px;margin-bottom:8px;color:var(--te)}
+.lead{font-size:clamp(20px,1.9vw,26px);line-height:1.4;margin:0 0 14px}
+.mut{color:var(--mut)}.sm{font-size:17.5px}.xs{font-size:14px;color:var(--soft)}
+ul{margin:6px 0 0;padding-left:1.15em}li{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:18px}
+th,td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+th{background:var(--zone);font-weight:700;color:var(--ink)}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq{font:600 clamp(22px,2.6vw,36px) "JetBrains Mono",monospace;text-align:center;padding:20px;background:var(--zone);border-radius:10px;border:1px solid var(--line)}
+.prob{border-left:5px solid var(--am);background:var(--amz);padding:12px 16px;border-radius:0 8px 8px 0;font-size:clamp(18px,1.6vw,21px)}
+.prob b{color:var(--am)}
+.demo{background:#0F172A;color:#E2E8F0;border-radius:12px;padding:22px 24px}
+.demo h3{color:#FCD34D;font-size:22px;margin-bottom:10px}.demo code{color:#5EEAD4;font-size:17px}
+.demo li{margin:8px 0}
+.term{font:16px/1.6 "JetBrains Mono",monospace;background:#0b1220;color:#cbd5e1;border-radius:10px;padding:14px 16px;white-space:pre;overflow-x:auto}
+.term .k{color:#5EEAD4}.term .g{color:#86EFAC}.term .r{color:#FCA5A5}.term .y{color:#FCD34D}
+.big{font-size:clamp(34px,4vw,56px);font-weight:800;color:var(--te);line-height:1}
+.stat{background:var(--zone);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.stat .lbl{font-size:16px;color:var(--mut);margin-top:6px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif}svg text:not([fill]){fill:var(--ink)}
+.title{background:#0F172A;color:#fff}.title .body{align-content:center}
+.title h1{font-size:clamp(40px,5.4vw,72px);font-weight:800;max-width:18ch;line-height:1.04}
+.title .kick{color:#5EEAD4;font:700 15px Inter;letter-spacing:.08em}
+.divider{background:var(--te);color:#fff}.divider .body{align-content:center}
+.divider h1{font-size:clamp(40px,5vw,66px);font-weight:800}.divider .num{font:800 120px Inter;opacity:.25;line-height:1}
+.notes{display:none;border-top:2px dashed var(--line);margin:0 max(4vw,22px) 70px;padding:10px 0;font-size:15px;color:var(--mut)}
+.notes b{color:var(--ink)}
+body.shownotes .notes{display:block}.title .notes,.divider .notes{color:#e2e8f0}.title .notes b,.divider .notes b{color:#fff}
+.foot{position:absolute;left:max(4vw,22px);bottom:16px;font-size:12.5px;color:var(--soft)}
+.title .foot,.divider .foot{color:#94a3b8}
+.nav{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;align-items:center;z-index:5}
+.nav button{min-width:44px;height:44px;border-radius:8px;border:1px solid #334155;background:#fff;color:#0F172A;font:600 15px Inter;cursor:pointer;padding:0 12px}
+.nav button:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.nav span{font:600 13px Inter;color:#334155;background:#fff;padding:5px 9px;border-radius:6px;border:1px solid var(--line)}
+.prog{position:fixed;left:0;top:0;height:4px;background:var(--am);z-index:6;transition:width .25s}
+.tl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;position:relative;padding:8px 0}
+.tl::before{content:"";position:absolute;left:2%;right:2%;top:62px;height:5px;background:var(--te);border-radius:3px}
+.tl-c{display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}
+.tl-y{font-weight:800;font-size:clamp(16px,1.5vw,20px);height:40px;display:flex;align-items:flex-end}
+.tl-d{width:20px;height:20px;border-radius:50%;background:var(--te);border:4px solid #fff;box-shadow:0 0 0 2px var(--te);margin:10px 0 14px;z-index:1}
+.tl-d.key{background:var(--am);box-shadow:0 0 0 2px var(--am);width:26px;height:26px;margin:7px 0 11px}
+.tl-t{font-size:clamp(14px,1.25vw,17px);line-height:1.35;color:var(--ink);padding:0 2px}
+@media(max-width:820px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.tl::before{display:none}}
+.chip{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;margin:3px 4px 3px 0}
+@media(max-width:820px){.g2,.g3,.g4,.g64,.g46{grid-template-columns:minmax(0,1fr)}body{font-size:16px}.body{align-content:start}}
+@media print{@page{size:1280px 720px;margin:0}body{background:#fff;overflow:visible}.deck{display:block;height:auto;overflow:visible}
+.s{width:1280px;height:720px;page-break-after:always;break-after:page;overflow:hidden}.nav,.prog,.notes{display:none!important}}
+</style></head><body>
+<div class="prog" id="prog"></div>
+<main class="deck" id="deck">
+
+<!-- ======================= TITLE ======================= -->
+<section class="s title"><div class="body">
+<div class="kick">FACULTY DEVELOPMENT PROGRAMME · HANDS-ON SESSION</div>
+<h1>Computing on Encrypted Data</h1>
+<p style="font-size:clamp(20px,2vw,27px);color:#cbd5e1;max-width:44ch;margin:0">Fully Homomorphic Encryption from ground zero: the idea, the fundamentals, and an encrypted machine-learning case study</p>
+<p style="margin:26px 0 0;font-size:19px"><b>Somil Kumar Gupta</b><br><span style="color:#94a3b8">School of Computing, DIT University, Dehradun</span></p>
+</div><div class="foot">Material: github.com/fhe-from-zero/fhe-fundamentals-workshop</div>
+<div class="notes"><b>Say:</b> Thank you. In the next ninety minutes we start from zero: why encrypted computation is needed, what makes it possible, why it is hard, and then a complete case study you can rerun yourself. Every demonstration you see is in a public repository.</div></section>
+
+<!-- ======================= ROADMAP ======================= -->
+<section class="s"><div class="top"><h2>The plan for the next 90 minutes</h2><span class="sec">ROADMAP</span></div>
+<div class="body g4">
+<div class="p"><h3>1 · Why</h3><p class="sm" style="margin:0">Data is protected at rest and in transit, but not while it is being used. What can close that gap?</p></div>
+<div class="p"><h3>2 · Fundamentals</h3><p class="sm" style="margin:0">Homomorphism, noise and Learning With Errors, levels, packing and bootstrapping.</p><p class="xs" style="margin:8px 0 0">FHE Lab pages ①–③</p></div>
+<div class="p"><h3>3 · Case study</h3><p class="sm" style="margin:0">An AI service predicts which students need support, without seeing any student's data.</p><p class="xs" style="margin:8px 0 0">FHE Lab page ④</p></div>
+<div class="p"><h3>4 · Reality</h3><p class="sm" style="margin:0">What it costs, where it is deployed, what is still open, and how to reuse everything.</p></div>
+<div style="grid-column:1/-1" class="prob"><b>Format:</b> every step is a <b>problem</b>, then its <b>explanation</b>, then a <b>demonstration</b> that runs in seconds.</div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> Four blocks. Each idea arrives as a question first, so the answer has somewhere to land.</div></section>
+
+<!-- ======================= PART 1 ======================= -->
+<section class="s divider"><div class="body"><div class="num">01</div><h1>Why we need to compute on encrypted data</h1><p style="font-size:22px;opacity:.9;margin:0">The gap that encryption has never covered</p></div></section>
+
+<section class="s"><div class="top"><h2>Encryption protects data at rest and in transit, but not in use</h2><span class="sec">1 · WHY</span></div>
+<div class="body g64">
+<svg viewBox="0 0 620 330" role="img" aria-label="Three states of data: at rest and in transit encrypted, in use exposed">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
+<g font-size="16" text-anchor="middle">
+<rect x="10" y="40" width="180" height="170" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/><text x="100" y="74" font-weight="700">At rest</text><text x="100" y="186" fill="#475569">disk, database</text>
+<rect x="220" y="40" width="180" height="170" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/><text x="310" y="74" font-weight="700">In transit</text><text x="310" y="186" fill="#475569">network</text>
+<rect x="430" y="40" width="180" height="170" rx="12" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.5" stroke-dasharray="8 6"/><text x="520" y="74" font-weight="700">In use</text><text x="520" y="186" fill="#475569">CPU, memory</text>
+<g transform="translate(77,98)"><rect y="24" width="46" height="38" rx="6" fill="#15803D"/><path d="M9 24v-9a14 14 0 0 1 28 0v9" fill="none" stroke="#15803D" stroke-width="6"/></g>
+<g transform="translate(287,98)"><rect y="24" width="46" height="38" rx="6" fill="#15803D"/><path d="M9 24v-9a14 14 0 0 1 28 0v9" fill="none" stroke="#15803D" stroke-width="6"/></g>
+<g transform="translate(497,98)"><rect y="24" width="46" height="38" rx="6" fill="#B91C1C"/><path d="M9 24v-9a14 14 0 0 1 28 0v-4" fill="none" stroke="#B91C1C" stroke-width="6"/></g>
+<text x="100" y="236" fill="#15803D" font-weight="600">AES, disk encryption</text><text x="310" y="236" fill="#15803D" font-weight="600">TLS, VPN</text><text x="520" y="236" fill="#B91C1C" font-weight="600">must decrypt to compute</text>
+<text x="310" y="300" font-size="18" font-weight="700">To compute an average, a model score or a search result,</text>
+<text x="310" y="324" font-size="18" font-weight="700">today's servers must first see the plaintext.</text></g></svg>
+<div><div class="prob"><b>Problem:</b> a university, hospital or bank wants a cloud or AI service to compute on confidential data. Who sees the data while it is being processed?</div>
+<ul class="sm" style="margin-top:16px"><li>The service provider and its administrators</li><li>Anyone who compromises the server</li><li>Logs, backups and memory dumps</li></ul>
+<p class="sm mut">Contracts and policies help, but the data is still exposed.</p></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> We have strong encryption for storage and networks. The moment a server computes, it decrypts. With cloud and AI services everywhere, that third state is where data actually lives most of the time. <b>Ask:</b> would you upload your students' marks to an external analytics or AI tool today?</div></section>
+
+<section class="s"><div class="top"><h2>Four ways to protect data in use, each trusting something different</h2><span class="sec">1 · WHY</span></div>
+<div class="body">
+<table><thead><tr><th>Approach</th><th>Idea</th><th>You must trust</th><th>Main cost</th></tr></thead><tbody>
+<tr><td><b>Trusted execution</b> (Intel SGX, AMD SEV)</td><td>Decrypt only inside a protected hardware enclave</td><td>The chip manufacturer and the enclave's implementation</td><td>Side-channel attacks; hardware dependence</td></tr>
+<tr><td><b>Secure multi-party computation</b></td><td>Several parties compute jointly; nobody sees the others' inputs</td><td>That parties do not collude beyond a threshold</td><td>Heavy communication between parties</td></tr>
+<tr><td><b>Differential privacy</b></td><td>Add calibrated noise to <i>outputs</i> so individuals cannot be singled out</td><td>The curator who sees the raw data</td><td>Less accurate results</td></tr>
+<tr style="background:#F0FDFA"><td><b>Fully homomorphic encryption</b></td><td>The server computes directly on ciphertexts and never decrypts</td><td><b>Only mathematics</b> (a hard lattice problem)</td><td>Computation and memory overhead</td></tr>
+</tbody></table>
+<p class="sm mut" style="margin:0">These are complementary. Real systems often combine them. Today's focus is the last row.</p>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> FHE is unique in its trust model: no trusted hardware, no non-colluding parties. The price is performance, which we will measure honestly at the end.</div></section>
+
+<section class="s"><div class="top"><h2>The promise: the server computes, but only the data owner can read the answer</h2><span class="sec">1 · WHY</span></div>
+<div class="body g2">
+<svg viewBox="0 0 560 320" role="img" aria-label="Client encrypts, server evaluates, client decrypts">
+<g font-size="16" text-anchor="middle">
+<rect x="10" y="40" width="200" height="230" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/><text x="110" y="72" font-weight="700">Data owner</text>
+<text x="110" y="112">x</text><text x="110" y="150" fill="#0F766E" font-weight="600">Enc(x)</text><text x="110" y="232" fill="#15803D" font-weight="700">f(x)</text>
+<rect x="45" y="176" width="130" height="34" rx="8" fill="#B91C1C"/><text x="110" y="199" fill="#fff" font-weight="700">secret key</text>
+<rect x="350" y="40" width="200" height="230" rx="12" fill="#0F766E"/><text x="450" y="72" font-weight="700" fill="#fff">Server</text>
+<text x="450" y="132" fill="#fff">computes f on</text><text x="450" y="156" fill="#fff">ciphertexts only</text><text x="450" y="212" fill="#CCFBF1" font-weight="700">Enc(f(x))</text>
+<path d="M215 140h128" stroke="#0F766E" stroke-width="3" marker-end="url(#ar)"/><text x="279" y="128" font-size="14">Enc(x)</text>
+<path d="M345 212H218" stroke="#15803D" stroke-width="3" marker-end="url(#ar)"/><text x="281" y="236" font-size="14">Enc(f(x))</text></g></svg>
+<div><div class="eq" style="font-size:clamp(20px,2vw,28px)">Dec(Eval(f, Enc(x))) = f(x)</div>
+<ul style="margin-top:18px"><li>The server never holds the secret key</li><li>It learns nothing about <i>x</i> or about <i>f(x)</i></li><li><i>f</i> can be any computation: a sum, a statistic, a machine-learning model</li></ul></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> This one line is the whole goal. Everything that follows explains how it can possibly work, and what it costs.</div></section>
+
+<!-- ======================= PART 2 ======================= -->
+<section class="s divider"><div class="body"><div class="num">02</div><h1>Fundamentals</h1><p style="font-size:22px;opacity:.9;margin:0">Homomorphism · noise and LWE · levels, packing and bootstrapping</p></div></section>
+
+<section class="s"><div class="top"><h2>A two-minute refresher: the vocabulary of encryption</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g2">
+<div class="p"><h3>Symmetric encryption</h3><p class="sm">One shared key encrypts and decrypts. Fast. Example: AES.</p>
+<div class="eq" style="font-size:22px">c = Enc<sub>k</sub>(m), m = Dec<sub>k</sub>(c)</div></div>
+<div class="p"><h3>Public-key encryption</h3><p class="sm">Anyone encrypts with the <b>public key</b>; only the holder of the <b>secret key</b> decrypts. Examples: RSA, ML-KEM.</p>
+<div class="eq" style="font-size:22px">c = Enc<sub>pk</sub>(m), m = Dec<sub>sk</sub>(c)</div></div>
+<div class="p" style="grid-column:1/-1"><h3>Two properties we will need</h3><ul class="sm" style="margin:0"><li><b>Probabilistic</b> encryption: the same message encrypts to a different ciphertext every time, so equal values stay hidden.</li><li><b>Homomorphic</b> encryption: operations on ciphertexts correspond to operations on the hidden messages.</li></ul></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> FHE schemes are public-key schemes. The data owner keeps the secret key; the server receives only public material.</div></section>
+
+<section class="s"><div class="top"><h2>Homomorphism: operations pass straight through the encryption</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g2">
+<div><div class="prob"><b>Problem:</b> the server holds Enc(a) and Enc(b). Can it produce Enc(a + b) or Enc(a × b) without the key?</div>
+<div class="eq" style="margin-top:18px">Enc(a) ⊕ Enc(b) = Enc(a + b)<br>Enc(a) ⊗ Enc(b) = Enc(a × b)</div></div>
+<div class="p"><h3>Two classic examples</h3>
+<p style="margin:0 0 6px"><b>Textbook RSA</b> multiplies:</p><div class="mono" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px">a<sup>e</sup> · b<sup>e</sup> = (a·b)<sup>e</sup> mod n</div>
+<p style="margin:14px 0 6px"><b>Paillier</b> (1999) adds:</p><div class="mono" style="background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px">Enc(a) · Enc(b) = Enc(a + b) mod n²</div>
+<p class="sm mut" style="margin:12px 0 0">Each allows only <b>one</b> operation. Can we have both?</p></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> Many of you teach RSA. You have been teaching a homomorphic scheme all along: multiply two RSA ciphertexts and you get the ciphertext of the product. Let's see it run.</div></section>
+
+<section class="s"><div class="top"><h2>Demo 1 · RSA multiplies, Paillier adds, neither does both</h2><span class="sec">2 · DEMO</span></div>
+<div class="body g2">
+<div class="demo"><h3>▶ FHE Lab · page ① Homomorphism</h3><code>streamlit run app.py</code>
+<ul><li>RSA: Enc(7) × Enc(3) decrypts to <b>21</b>; Enc(7) + Enc(3) gives garbage</li>
+<li>RSA is deterministic: Enc(7) is always the same number</li>
+<li>Paillier: Enc(35) · Enc(18) decrypts to <b>53</b>, two marks added without being seen</li>
+<li>Paillier is probabilistic: Enc(35) differs every time</li></ul></div>
+<div class="term"><span class="k">Server computes</span> 2369 × 1211 mod 3233 = 1188
+<span class="k">Owner decrypts</span>   → <span class="g">21</span>   = 7 × 3 ✓
+
+<span class="k">Server:</span> Enc(35) × Enc(18) mod n²
+<span class="k">Owner decrypts</span> → <span class="g">53</span>   = 35 + 18 ✓
+
+<span class="y">Paillier offers no operation for multiplying
+two encrypted values: addition only.</span></div>
+</div><div class="foot">Verify in VS Code: python demos/01_homomorphism.py</div>
+<div class="notes"><b>Do:</b> open page ① and click through its tabs. About 4 minutes. Pause on the two "can it?" moments: RSA trying to add, Paillier trying to multiply.</div></section>
+
+<section class="s"><div class="top"><h2>Addition and multiplication together can compute anything</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g2">
+<div><p class="lead">Work with bits and modulo 2:</p>
+<table><thead><tr><th>Logic gate</th><th>Arithmetic mod 2</th></tr></thead><tbody>
+<tr><td>XOR(a, b)</td><td class="mono">a + b</td></tr><tr><td>AND(a, b)</td><td class="mono">a × b</td></tr><tr><td>NOT(a)</td><td class="mono">a + 1</td></tr></tbody></table>
+<p class="sm mut">XOR, AND and the constant 1 form a complete set of gates, so <b>any circuit</b> can be built from additions and multiplications.</p></div>
+<div><table><thead><tr><th>Type</th><th>Operations</th><th>How many</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Partially HE</td><td>one of + or ×</td><td>unlimited</td><td>RSA, Paillier, ElGamal</td></tr>
+<tr><td>Somewhat / levelled HE</td><td>+ and ×</td><td>limited depth</td><td>BGV, BFV, CKKS without bootstrapping</td></tr>
+<tr style="background:#F0FDFA"><td><b>Fully HE</b></td><td>+ and ×</td><td><b>unlimited</b></td><td>the same schemes <b>with bootstrapping</b></td></tr></tbody></table>
+<div class="prob" style="margin-top:16px"><b>Question:</b> if both operations are enough, why did it take 30 years (1978 → 2009) to build FHE?</div></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> The question of computing on encrypted data was posed by Rivest, Adleman and Dertouzos in 1978. Gentry answered it in 2009. The obstacle has a name: noise.</div></section>
+
+<section class="s"><div class="top"><h2>From an open question to a deployed technology</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body">
+<div class="tl" role="img" aria-label="Timeline of FHE and lattice cryptography from 1978 to 2024"><div class="tl-c"><div class="tl-y">1978</div><div class="tl-d"></div><div class="tl-t">Rivest, Adleman and Dertouzos pose the question</div></div><div class="tl-c"><div class="tl-y">2005</div><div class="tl-d"></div><div class="tl-t">Regev: Learning With Errors</div></div><div class="tl-c"><div class="tl-y">2009</div><div class="tl-d key"></div><div class="tl-t">Gentry: first FHE, with bootstrapping</div></div><div class="tl-c"><div class="tl-y">2011–12</div><div class="tl-d"></div><div class="tl-t">BGV and BFV (integers)</div></div><div class="tl-c"><div class="tl-y">2016–17</div><div class="tl-d"></div><div class="tl-t">TFHE (bits) and CKKS (reals)</div></div><div class="tl-c"><div class="tl-y">2018</div><div class="tl-d"></div><div class="tl-t">Community security standard for HE</div></div><div class="tl-c"><div class="tl-y">2021–22</div><div class="tl-d"></div><div class="tl-t">Edge Password Monitor; OpenFHE released</div></div><div class="tl-c"><div class="tl-y">2024</div><div class="tl-d"></div><div class="tl-t">ML-KEM (FIPS 203); Apple iOS 18 uses BFV</div></div></div>
+<p class="lead" style="text-align:center;margin:0">The post-quantum standard and modern FHE grew from the <b>same root</b>: Learning With Errors.</p>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> If you remember one link today: ML-KEM, the NIST post-quantum standard, and today's FHE schemes rest on the same hard problem. Let's see what that problem is.</div></section>
+
+<section class="s"><div class="top"><h2>Learning With Errors: a little noise turns easy algebra into a hard problem</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g2">
+<div class="p"><h3>Without noise: school algebra</h3>
+<div class="mono" style="font-size:17px">b<sub>i</sub> = a<sub>i</sub> · s  (mod q)</div>
+<p class="sm">Given enough pairs (a<sub>i</sub>, b<sub>i</sub>), Gaussian elimination recovers the secret <b>s</b> instantly.</p>
+<h3 style="margin-top:16px">With noise: Learning With Errors</h3>
+<div class="mono" style="font-size:17px">b<sub>i</sub> = a<sub>i</sub> · s + e<sub>i</sub>  (mod q),  e<sub>i</sub> small</div>
+<p class="sm" style="margin-bottom:0">The same elimination now returns garbage. At real sizes, no known classical or quantum algorithm solves it efficiently.</p></div>
+<div><p class="lead">Encrypting with LWE hides the message beside the noise:</p>
+<div class="eq" style="font-size:22px">b = a·s + e + m·⌊q/2⌋</div>
+<ul class="sm"><li>Decrypt: compute b − a·s. Near 0 → bit 0, near q/2 → bit 1.</li><li>Works only while the noise e stays below q/4.</li><li><b>ML-KEM</b> uses Module-LWE (q = 3329). <b>BFV, BGV, CKKS</b> use Ring-LWE.</li></ul>
+<div class="prob"><b>The catch:</b> every operation on ciphertexts also operates on the noise.</div></div>
+</div><div class="foot">Regev, STOC 2005 · NIST FIPS 203 (2024)</div>
+<div class="notes"><b>Say:</b> The noise is the security. Remove it and the scheme is broken by first-year linear algebra; we will literally do that in the next demo.</div></section>
+
+<section class="s"><div class="top"><h2>Every operation grows the noise: slowly when adding, explosively when multiplying</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g64">
+<svg viewBox="0 0 640 320" role="img" aria-label="Noise growth for additions and multiplications against a budget">
+<g font-size="15">
+<line x1="60" y1="270" x2="620" y2="270" stroke="#94A3B8"/><line x1="60" y1="30" x2="60" y2="270" stroke="#94A3B8"/>
+<line x1="60" y1="70" x2="620" y2="70" stroke="#B91C1C" stroke-width="2.5" stroke-dasharray="9 7"/><text x="616" y="60" text-anchor="end" fill="#B91C1C" font-weight="700">noise budget: decryption fails above this line</text>
+<polyline points="60,250 140,246 220,241 300,236 380,230 460,224 540,218 620,212" fill="none" stroke="#0F766E" stroke-width="4"/>
+<polyline points="60,250 140,225 220,190 300,140 380,82 440,30" fill="none" stroke="#D97706" stroke-width="4"/>
+<text x="600" y="234" text-anchor="end" fill="#0F766E" font-weight="700">additions: noise adds</text>
+<text x="398" y="128" fill="#D97706" font-weight="700">multiplications: noise multiplies</text>
+<text x="340" y="300" text-anchor="middle" fill="#475569">number of operations →</text>
+<text x="30" y="150" text-anchor="middle" fill="#475569" transform="rotate(-90 30 150)">noise</text></g></svg>
+<div><div class="prob"><b>Problem:</b> a useful computation needs many multiplications (statistics, ML models). The noise budget runs out after a few.</div>
+<p class="lead" style="margin-top:16px">Two answers, both used in practice:</p>
+<ul><li><b>Levels:</b> plan the computation within a fixed budget (levelled FHE)</li><li><b>Bootstrapping:</b> reset the noise mid-computation, without decrypting (Gentry, 2009)</li></ul></div>
+</div><div class="foot">Illustration; Demo 2 measures the real growth</div>
+<div class="notes"><b>Say:</b> This picture is why FHE took thirty years. Now let's watch it happen with real numbers.</div></section>
+
+<section class="s"><div class="top"><h2>Demo 2 · Noise is the security, and noise is the problem</h2><span class="sec">2 · DEMO</span></div>
+<div class="body g2">
+<div class="demo"><h3>▶ FHE Lab · page ② Noise and LWE</h3><code>three tabs: equations · adding · multiplying</code>
+<ul><li>Clean equations: Gaussian elimination recovers the secret <b>instantly</b></li>
+<li>Noisy equations (error −3…+3): the same attack <b>fails</b></li>
+<li>Encrypted bits added one by one until the noise crosses q/4 and a bit flips</li>
+<li>Encrypted 2s multiplied: correct for 4, 8, 16, 32, then <b>garbage</b></li></ul></div>
+<div class="term"><span class="k">Recovered s</span> = <span class="r">[221, 114, 231, 54, 164, 97]</span>
+<span class="k">Real secret</span> = [221, 114, 231, 54, 164, 97]  <span class="r">broken</span>
+
+<span class="k">With noise:</span> recovered <span class="g">[131, 102, 155, …]  wrong</span>
+
+× 4  ████████████████████████████·· 59/63   32 ✓
+× 5  ██████████████████████████████ 72/63   <span class="r">372 ✗</span></div>
+</div><div class="foot">Verify in VS Code: python demos/02_noise.py · numbers differ on every run (fresh randomness)</div>
+<div class="notes"><b>Do:</b> about 5 minutes. Before the multiplication step, ask the audience to guess how many multiplications will survive. The exact break point varies run to run.</div></section>
+
+<section class="s"><div class="top"><h2>Real schemes: polynomials, packing and slots</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g2">
+<div><p class="lead">Ring-LWE replaces vectors of numbers with <b>polynomials</b> of degree N (the <b>ring dimension</b>, typically 2<sup>12</sup> to 2<sup>17</sup>).</p>
+<ul><li>Larger N → more security headroom, but bigger and slower ciphertexts</li><li>One ciphertext holds <b>thousands of values</b> in its <b>slots</b></li><li>One operation acts on every slot at once (SIMD)</li><li><b>Rotations</b> move values between slots, which is how sums are built</li></ul></div>
+<div><svg viewBox="0 0 520 260" role="img" aria-label="Many values packed into slots of one ciphertext">
+<g font-size="14" text-anchor="middle">
+<text x="260" y="22" font-weight="700">one ciphertext = many slots</text>
+<g id="row"></g>
+<rect x="20" y="40" width="480" height="64" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+<g fill="#0F766E"><rect x="34" y="54" width="48" height="36" rx="5"/><rect x="92" y="54" width="48" height="36" rx="5"/><rect x="150" y="54" width="48" height="36" rx="5"/><rect x="208" y="54" width="48" height="36" rx="5"/><rect x="266" y="54" width="48" height="36" rx="5"/><rect x="324" y="54" width="48" height="36" rx="5"/></g>
+<g fill="#fff" font-weight="700"><text x="58" y="78">35</text><text x="116" y="78">72</text><text x="174" y="78">40</text><text x="232" y="78">18</text><text x="290" y="78">88</text><text x="348" y="78">55</text></g>
+<text x="440" y="78" fill="#475569">… 8,192</text>
+<text x="260" y="140" font-weight="700">+5 to every slot: one operation</text>
+<text x="260" y="168" fill="#475569">rotate by 1: [72, 40, 18, 88, 55, …]</text>
+<text x="260" y="210" font-weight="700">sum of 64 slots = 6 rotate-and-add steps</text>
+<text x="260" y="236" fill="#475569">(log₂ 64 = 6)</text></g></svg></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> Packing is what makes FHE practical. In the case study, an entire class of 79 students travels in one ciphertext.</div></section>
+
+<section class="s"><div class="top"><h2>Choose the scheme by the kind of data</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g3">
+<div class="p"><h3>BFV / BGV</h3><p class="sm">Exact arithmetic on integers modulo t.</p><p class="sm mut" style="margin:0">Counting, voting, private lookups, exact statistics.</p></div>
+<div class="p" style="border:2px solid var(--te)"><h3>CKKS</h3><p class="sm">Approximate arithmetic on real numbers, like floating point.</p><p class="sm mut" style="margin:0">Statistics, signal processing, <b>machine learning</b>. Used in our case study.</p></div>
+<div class="p"><h3>TFHE / FHEW</h3><p class="sm">Bits and small integers, with very fast bootstrapping per gate.</p><p class="sm mut" style="margin:0">Arbitrary logic, comparisons, lookup tables.</p></div>
+<div class="p" style="grid-column:1/-1"><b>Libraries:</b> OpenFHE (C++ and Python, all major schemes, used today) · Microsoft SEAL · HElib · Lattigo (Go) · TFHE-rs and Concrete (Rust / Python)</div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> OpenFHE is open source and community maintained; everything in our repository uses its Python bindings.</div></section>
+
+<section class="s"><div class="top"><h2>Levels: every multiplication spends one unit of a fixed budget</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g2">
+<div><p class="lead">The ciphertext modulus is a <b>chain of primes</b>: Q = q<sub>0</sub> · q<sub>1</sub> · … · q<sub>L</sub>.</p>
+<ul><li>After each multiplication, one prime is dropped to keep the noise small (<b>rescaling</b>)</li><li>The number of primes is the <b>multiplicative depth</b> L: the budget</li><li>Additions and rotations do not consume levels</li><li>No levels left → no more multiplications</li></ul>
+<p class="sm mut">Deeper computations need a larger modulus, which forces a larger ring dimension for the same security.</p></div>
+<div><svg viewBox="0 0 480 300" role="img" aria-label="Level budget decreasing with each multiplication">
+<g font-size="15">
+<text x="20" y="26" font-weight="700">budget of 4 levels</text>
+<g><text x="20" y="66">fresh ciphertext</text><rect x="230" y="50" width="52" height="24" rx="4" fill="#0F766E"/><rect x="288" y="50" width="52" height="24" rx="4" fill="#0F766E"/><rect x="346" y="50" width="52" height="24" rx="4" fill="#0F766E"/><rect x="404" y="50" width="52" height="24" rx="4" fill="#0F766E"/></g>
+<g><text x="20" y="116">× 1/n → average</text><rect x="230" y="100" width="52" height="24" rx="4" fill="#E2E8F0"/><rect x="288" y="100" width="52" height="24" rx="4" fill="#0F766E"/><rect x="346" y="100" width="52" height="24" rx="4" fill="#0F766E"/><rect x="404" y="100" width="52" height="24" rx="4" fill="#0F766E"/></g>
+<g><text x="20" y="166">x² → variance</text><rect x="230" y="150" width="52" height="24" rx="4" fill="#E2E8F0"/><rect x="288" y="150" width="52" height="24" rx="4" fill="#E2E8F0"/><rect x="346" y="150" width="52" height="24" rx="4" fill="#0F766E"/><rect x="404" y="150" width="52" height="24" rx="4" fill="#0F766E"/></g>
+<g><text x="20" y="216">two more ×</text><rect x="230" y="200" width="52" height="24" rx="4" fill="#E2E8F0"/><rect x="288" y="200" width="52" height="24" rx="4" fill="#E2E8F0"/><rect x="346" y="200" width="52" height="24" rx="4" fill="#E2E8F0"/><rect x="404" y="200" width="52" height="24" rx="4" fill="#E2E8F0"/></g>
+<text x="20" y="266" fill="#B91C1C" font-weight="700">one more × → refused: out of levels</text></g></svg></div>
+</div><div class="foot">Demo 3 shows exactly this sequence</div>
+<div class="notes"><b>Say:</b> Think of levels as a fuel tank. Designing an FHE application starts with counting multiplications along the longest path: the depth.</div></section>
+
+<section class="s"><div class="top"><h2>Bootstrapping: refresh the ciphertext without ever decrypting it</h2><span class="sec">2 · FUNDAMENTALS</span></div>
+<div class="body g2">
+<div><div class="prob"><b>Problem:</b> the budget is spent but the computation is not finished. Can the server restore the levels without the secret key?</div>
+<p class="lead" style="margin-top:16px">Gentry's idea: give the server an <b>encrypted copy of the secret key</b>, and let it run the <b>decryption procedure homomorphically</b>.</p>
+<p>The output encrypts the same value, with fresh noise and a refilled budget. The server never sees the key or the data.</p></div>
+<div><svg viewBox="0 0 480 300" role="img" aria-label="CKKS bootstrapping stages">
+<g font-size="15" text-anchor="middle">
+<rect x="40" y="10" width="400" height="44" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2"/><text x="240" y="38" font-weight="700">exhausted ciphertext · 0–2 levels left</text>
+<rect x="40" y="70" width="400" height="38" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/><text x="240" y="95">ModRaise: lift to the full modulus</text>
+<rect x="40" y="118" width="400" height="38" rx="8" fill="#0F766E"/><text x="240" y="143" fill="#fff">CoeffsToSlots: many rotations</text>
+<rect x="40" y="166" width="400" height="38" rx="8" fill="#0F766E"/><text x="240" y="191" fill="#fff">EvalMod: polynomial approximation</text>
+<rect x="40" y="214" width="400" height="38" rx="8" fill="#0F766E"/><text x="240" y="239" fill="#fff">SlotsToCoeffs: many rotations</text>
+<rect x="40" y="262" width="400" height="34" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="2"/><text x="240" y="285" font-weight="700">same values, fresh budget</text></g></svg></div>
+</div><div class="foot">In OpenFHE: one call, cc.EvalBootstrap(ct) · Gentry, STOC 2009</div>
+<div class="notes"><b>Say:</b> The teal stages are themselves homomorphic computations, so bootstrapping is the most expensive operation in FHE. Making it cheaper is an active research area, including my own PhD work on CKKS bootstrapping.</div></section>
+
+<section class="s"><div class="top"><h2>Demo 3 · Real FHE in OpenFHE: packing, levels and bootstrapping</h2><span class="sec">2 · DEMO</span></div>
+<div class="body g2">
+<div class="demo"><h3>▶ FHE Lab · page ③ Real FHE (OpenFHE)</h3><code>three tabs: BFV · CKKS levels · bootstrapping</code>
+<ul><li><b>BFV</b>, 128-bit security: 8 marks in one ciphertext; +5, ×2, x², rotate, all exact</li>
+<li><b>CKKS</b>: encrypted average and variance, with tiny real-number errors</li>
+<li>Spend the 4-level budget until OpenFHE refuses</li>
+<li><b>Bootstrapping</b> (small, non-secure ring so it takes ≈1 s): levels go from 2 back to 10</li></ul></div>
+<div class="term"><span class="k">average</span>     50.9999999466   plain 51.0000000000   3 left
+<span class="k">variance</span>   442.0000031111   plain 442.0000000000  2 left
+
+extra multiplication 1   1 left   ok
+extra multiplication 2   0 left   ok
+extra multiplication 3   <span class="r">refused: out of levels</span>
+
+<span class="k">before</span>               2 levels
+<span class="k">after EvalBootstrap</span>  <span class="g">10 levels</span>  same values</div>
+</div><div class="foot">Verify in VS Code: python demos/03_openfhe_first_steps.py · every step runs in about a second</div>
+<div class="notes"><b>Do:</b> about 6 minutes. Point at the 10th decimal place: CKKS is approximate. Then the refusal, then the refill.</div></section>
+
+<!-- ======================= PART 3 ======================= -->
+<section class="s divider"><div class="body"><div class="num">03</div><h1>Case study: encrypted ML prediction</h1><p style="font-size:22px;opacity:.9;margin:0">An AI service flags students who need support, without seeing their data</p></div></section>
+
+<section class="s"><div class="top"><h2>The problem: an AI service must score students it is not allowed to see</h2><span class="sec">3 · CASE STUDY</span></div>
+<div class="body g2">
+<div><div class="prob"><b>Problem:</b> a university wants early warning, after the first term, for students who may fail the course. An external AI service has a good model. Student records are confidential.</div>
+<table style="margin-top:18px"><thead><tr><th>Party</th><th>Holds</th><th>Must not learn</th></tr></thead><tbody>
+<tr><td><b>University</b> (client)</td><td>student records, secret key</td><td>the service's model</td></tr>
+<tr><td><b>AI service</b> (server)</td><td>trained model</td><td>any student's data or result</td></tr></tbody></table></div>
+<div class="p"><h3>The data</h3><p class="sm">UCI <i>Student Performance</i> dataset, mathematics course: 395 students from two Portuguese secondary schools.</p>
+<p class="sm"><b>At risk</b> = final grade below 10 of 20 (33% of students).</p>
+<p class="sm" style="margin-bottom:0"><b>8 features</b> known after the first term: first-term grade, past failures, absences, study time, going out, wants higher education, school support, free time.</p></div>
+</div><div class="foot">Data: Cortez (2008), UCI Machine Learning Repository, doi:10.24432/C5TG7T, CC BY 4.0</div>
+<div class="notes"><b>Say:</b> A real dataset, a realistic early-warning question, and a split of trust that FHE was designed for.</div></section>
+
+<section class="s"><div class="top"><h2>The model: logistic regression, trained in plaintext by the service</h2><span class="sec">3 · CASE STUDY</span></div>
+<div class="body g2">
+<div><div class="eq" style="font-size:24px">risk = σ( w · x + b )</div>
+<ul style="margin-top:16px"><li><b>x</b>: the 8 standardised features of one student</li><li><b>w, b</b>: weights and bias, learned by the service</li><li><b>σ</b>: the sigmoid, which turns a score into a probability</li></ul>
+<div class="g2" style="display:grid;gap:12px;margin-top:12px"><div class="stat"><div class="big">83.5%</div><div class="lbl">accuracy on 79 held-out students</div></div><div class="stat"><div class="big">65.4%</div><div class="lbl">of at-risk students found (recall)</div></div></div></div>
+<div class="p"><h3>Why the sigmoid needs special care</h3>
+<p class="sm">FHE offers only addition and multiplication. σ(z) = 1 / (1 + e<sup>−z</sup>) is <b>not a polynomial</b>.</p>
+<p class="sm">So the server evaluates a <b>degree-27 polynomial approximation</b> of σ on [−12, 12] (a Chebyshev series, OpenFHE's <code>EvalLogistic</code>).</p>
+<p class="sm" style="margin-bottom:0">It costs about 5 levels of the budget, and introduces errors around the 4th decimal place.</p></div>
+</div><div class="foot">Training: scikit-learn, 80/20 stratified split · case_study/model.py</div>
+<div class="notes"><b>Say:</b> The same trick, approximating non-polynomial functions by polynomials, is how encrypted neural networks handle ReLU and other activations.</div></section>
+
+<section class="s"><div class="top"><h2>The encrypted pipeline: the whole class in one ciphertext</h2><span class="sec">3 · CASE STUDY</span></div>
+<div class="body">
+<svg viewBox="0 0 1160 300" role="img" aria-label="Encrypted inference pipeline from client to server and back">
+<g font-size="15" text-anchor="middle">
+<rect x="10" y="30" width="250" height="230" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/><text x="135" y="60" font-weight="800">University</text>
+<text x="135" y="96">standardise features</text><text x="135" y="124">pack: 8 slots per student</text><text x="135" y="152">79 students → 632 slots</text><text x="135" y="180" fill="#0F766E" font-weight="700">encrypt (CKKS, 128-bit)</text>
+<text x="135" y="232" fill="#15803D" font-weight="700">decrypt risk scores</text>
+<rect x="440" y="30" width="710" height="230" rx="12" fill="#0F766E"/><text x="795" y="60" font-weight="800" fill="#fff">AI service · separate process · sees only files</text>
+<g fill="#fff"><rect x="465" y="90" width="150" height="110" rx="10" fill="#115E59"/><text x="540" y="128" fill="#fff" font-weight="700">× weights</text><text x="540" y="154" fill="#CCFBF1">w_j · x_j in</text><text x="540" y="174" fill="#CCFBF1">every slot</text>
+<rect x="635" y="90" width="150" height="110" rx="10" fill="#115E59"/><text x="710" y="128" fill="#fff" font-weight="700">rotate + add</text><text x="710" y="154" fill="#CCFBF1">by 1, 2, 4:</text><text x="710" y="174" fill="#CCFBF1">sum each block</text>
+<rect x="805" y="90" width="150" height="110" rx="10" fill="#115E59"/><text x="880" y="128" fill="#fff" font-weight="700">+ bias</text><text x="880" y="154" fill="#CCFBF1">z = w · x + b</text><text x="880" y="174" fill="#CCFBF1">(no level used)</text>
+<rect x="975" y="90" width="150" height="110" rx="10" fill="#115E59"/><text x="1050" y="128" fill="#fff" font-weight="700">sigmoid</text><text x="1050" y="154" fill="#CCFBF1">degree-27</text><text x="1050" y="174" fill="#CCFBF1">polynomial</text></g>
+<path d="M265 130h168" stroke="#0F766E" stroke-width="3.5" marker-end="url(#ar)"/><text x="350" y="116">encrypted features</text><text x="350" y="152" font-size="13" fill="#475569">+ public evaluation keys</text>
+<path d="M435 232H268" stroke="#15803D" stroke-width="3.5" marker-end="url(#ar)"/><text x="350" y="254">encrypted scores</text>
+<text x="580" y="290" font-size="14" fill="#475569">The secret key never leaves the university. The service's log confirms it received no secret key.</text></g></svg>
+</div><div class="foot">case_study/fhe_core.py · ring dimension 32,768 · multiplicative depth 7</div>
+<div class="notes"><b>Say:</b> Every concept from the fundamentals appears here: public-key encryption, packing, rotations, the level budget, and polynomial approximation. The server is a genuinely separate process that only reads the exchange folder.</div></section>
+
+<section class="s"><div class="top"><h2>Demo 4 · The case study, live in the dashboard</h2><span class="sec">3 · DEMO</span></div>
+<div class="body g2">
+<div class="demo"><h3>▶ FHE Lab · page ④ Case study</h3><code>five tabs: problem · model · one student · class · cost</code>
+<ul><li><b>① Problem</b> and <b>② Model</b>: who holds what; the weights</li>
+<li><b>③ One student</b>: pick a student, change absences or the first-term grade, encrypt and send. See what the service receives, its log, and the decrypted risk score</li>
+<li><b>④ Whole class</b>: all 79 students in one ciphertext; encrypted vs plain scores</li>
+<li><b>⑤ Cost</b>: what privacy costs in bytes and time</li></ul></div>
+<div><div class="p"><h3>Try this live</h3><ul class="sm" style="margin:0"><li>Raise a student's absences from 0 to 30: watch the encrypted risk score rise</li><li>Raise the first-term grade: watch it fall</li><li>Compare "encrypted pipeline" with "plain model": they agree to about 4 decimal places</li></ul></div>
+<p class="sm mut" style="margin-top:14px">Verify in VS Code, or fallback if the browser misbehaves: <code>python case_study/run_case_study.py</code> shows the same steps in the terminal.</p></div>
+</div><div class="foot">Computing on Encrypted Data · FDP · each encrypted prediction takes about one second</div>
+<div class="notes"><b>Do:</b> about 15 minutes, the centre of the session. Invite the audience to suggest values for a student. Keep the terminal walkthrough ready as a fallback.</div></section>
+
+<section class="s"><div class="top"><h2>Results: the encrypted pipeline reproduces the plain model</h2><span class="sec">3 · CASE STUDY</span></div>
+<div class="body">
+<div class="g4" style="display:grid;gap:16px">
+<div class="stat"><div class="big">79 / 79</div><div class="lbl">students with the same flag as the plain model</div></div>
+<div class="stat"><div class="big">0.00045</div><div class="lbl">largest difference in a risk score</div></div>
+<div class="stat"><div class="big">83.5%</div><div class="lbl">accuracy, encrypted (same as plain)</div></div>
+<div class="stat"><div class="big">≈ 1 s</div><div class="lbl">to score the whole class on 2 vCPUs</div></div></div>
+<table><thead><tr><th>What travels</th><th class="n">Size</th><th>Sent</th></tr></thead><tbody>
+<tr><td>the 8 features of one student, in plain form</td><td class="n">64 B</td><td>never</td></tr>
+<tr><td>encrypted query (up to 256 students)</td><td class="n">4.5 MB</td><td>per query</td></tr>
+<tr><td>encrypted result</td><td class="n">1.0 MB</td><td>per query</td></tr>
+<tr><td>evaluation keys (multiplication 18 MB + rotation 54 MB)</td><td class="n">72 MB</td><td>once</td></tr></tbody></table>
+</div><div class="foot">Measured with OpenFHE 1.6.1 (Python) in the workshop environment, December 2026</div>
+<div class="notes"><b>Say:</b> Privacy here is nearly free in accuracy and affordable in time. The price is in size: megabytes per query and tens of megabytes of keys, sent once.</div></section>
+
+<!-- ======================= PART 4 ======================= -->
+<section class="s divider"><div class="body"><div class="num">04</div><h1>Reality: cost, deployment, open problems</h1><p style="font-size:22px;opacity:.9;margin:0">And how to reuse everything you saw today</p></div></section>
+
+<section class="s"><div class="top"><h2>Deep computations need bootstrapping, and bootstrapping is expensive</h2><span class="sec">4 · REALITY</span></div>
+<div class="body g2">
+<div><table><thead><tr><th>CKKS bootstrapping</th><th class="n">Demo 3 (not secure)</th><th class="n">128-bit secure</th></tr></thead><tbody>
+<tr><td>ring dimension</td><td class="n">4,096</td><td class="n">65,536</td></tr>
+<tr><td>one ciphertext</td><td class="n">1.8 MB</td><td class="n">26 MB</td></tr>
+<tr><td>rotation + bootstrapping keys</td><td class="n">132 MB</td><td class="n">3.2 GB</td></tr>
+<tr><td>one bootstrapping</td><td class="n">≈ 1 s</td><td class="n">≈ 12 s</td></tr>
+<tr><td>peak memory</td><td class="n">&lt; 1 GB</td><td class="n">≈ 4.8 GB</td></tr></tbody></table>
+<p class="xs" style="margin-top:8px">Measured with OpenFHE 1.6.1 (Python), 64 slots, level budget [3, 3], 2-vCPU cloud machine, December 2026.</p></div>
+<div><p class="lead">The case study avoided bootstrapping by keeping the circuit shallow (depth 7).</p>
+<p>Deeper models, such as neural networks or iterative training, cannot avoid it. That is where the cost lives:</p>
+<ul><li>seconds per bootstrap, multiplied by thousands</li><li>gigabytes of evaluation keys per user</li></ul>
+<div class="prob"><b>The open question of the field:</b> how to make bootstrapping cheaper.</div></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> Be honest about the cost. The shallow case study runs in a second; a deep computation at full security spends seconds per bootstrap and gigabytes of keys.</div></section>
+
+<section class="s"><div class="top"><h2>FHE is already deployed where the computation is short</h2><span class="sec">4 · REALITY</span></div>
+<div class="body g2">
+<div class="p"><h3>Apple · iOS 18</h3><p>Live Caller ID Lookup checks an incoming number against a server-side database through private information retrieval built on the <b>BFV</b> scheme. Apple open-sourced its library as <i>swift-homomorphic-encryption</i>.</p><p class="xs" style="margin:0">Source: swift.org, "Announcing Swift Homomorphic Encryption" (2024)</p></div>
+<div class="p"><h3>Microsoft Edge</h3><p>Password Monitor checks saved passwords against breach lists without Microsoft learning the passwords, built on the <b>Microsoft SEAL</b> library.</p><p class="xs" style="margin:0">Source: Microsoft Research blog, "Password Monitor: Safeguarding passwords in Microsoft Edge" (2021)</p></div>
+<div style="grid-column:1/-1" class="prob"><b>Pattern:</b> both are shallow lookups. Long computations, such as AI on encrypted data, still wait on cheaper bootstrapping and smaller keys.</div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> FHE is not science fiction: it runs on millions of phones and browsers today, for computations shallow enough to avoid heavy bootstrapping.</div></section>
+
+<section class="s"><div class="top"><h2>Open problems, and where teaching and research can contribute</h2><span class="sec">4 · REALITY</span></div>
+<div class="body g2">
+<div class="p"><h3>Open problems</h3><ul style="margin:0"><li><b>Cheaper bootstrapping:</b> fewer key switches, smarter level budgets</li><li><b>Smaller keys</b> and ciphertexts</li><li><b>Hardware acceleration:</b> GPU, FPGA, custom chips</li><li><b>Compilers</b> that choose parameters automatically</li><li><b>Non-polynomial functions:</b> comparison, ReLU, softmax</li><li><b>Correctness testing</b> of approximate schemes</li></ul></div>
+<div class="p"><h3>Ideas for your students</h3><ul style="margin:0"><li>Encrypted grade analytics for a class</li><li>Encrypted logistic-regression prediction on another public dataset</li><li>Benchmarks of FHE libraries on lab machines</li><li>Accuracy versus polynomial degree for the sigmoid</li><li>A web front end for an encrypted service</li></ul>
+<p class="sm mut" style="margin:12px 0 0">The repository's <code>exercises/</code> folder has six starting points.</p></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> My own PhD work sits in the first bullet: understanding and improving CKKS bootstrapping on ordinary CPUs. Keep it brief; the results are under review.</div></section>
+
+<section class="s"><div class="top"><h2>Everything you saw today is yours to reuse</h2><span class="sec">4 · TAKE HOME</span></div>
+<div class="body g64">
+<div><p class="lead"><b>github.com/fhe-from-zero/fhe-fundamentals-workshop</b></p>
+<ul><li><b>Open in GitHub Codespaces:</b> a ready environment in your browser, with a free GitHub account</li><li>Or <code>docker build</code> and <code>docker run</code>: one command, everything installed</li><li>The FHE Lab web app, the same demos as terminal scripts, six exercises and these slides</li><li>MIT licence: use it in your own courses</li></ul>
+<div class="term" style="margin-top:12px"><span class="k">streamlit run</span> app.py              <span class="y"># FHE Lab: all demos</span>
+<span class="k">python</span> demos/01_homomorphism.py      <span class="y"># terminal versions</span>
+<span class="k">python</span> demos/02_noise.py
+<span class="k">python</span> demos/03_openfhe_first_steps.py
+<span class="k">python</span> case_study/run_case_study.py</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px"><div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;width:min(100%,300px)"><svg width="100%" version="1.1" viewBox="0 0 37 37" xmlns="http://www.w3.org/2000/svg"><path d="M2,2H3V3H2zM3,2H4V3H3zM4,2H5V3H4zM5,2H6V3H5zM6,2H7V3H6zM7,2H8V3H7zM8,2H9V3H8zM10,2H11V3H10zM11,2H12V3H11zM12,2H13V3H12zM14,2H15V3H14zM15,2H16V3H15zM18,2H19V3H18zM20,2H21V3H20zM21,2H22V3H21zM22,2H23V3H22zM25,2H26V3H25zM28,2H29V3H28zM29,2H30V3H29zM30,2H31V3H30zM31,2H32V3H31zM32,2H33V3H32zM33,2H34V3H33zM34,2H35V3H34zM2,3H3V4H2zM8,3H9V4H8zM10,3H11V4H10zM11,3H12V4H11zM15,3H16V4H15zM22,3H23V4H22zM23,3H24V4H23zM24,3H25V4H24zM25,3H26V4H25zM26,3H27V4H26zM28,3H29V4H28zM34,3H35V4H34zM2,4H3V5H2zM4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM8,4H9V5H8zM17,4H18V5H17zM18,4H19V5H18zM21,4H22V5H21zM24,4H25V5H24zM26,4H27V5H26zM28,4H29V5H28zM30,4H31V5H30zM31,4H32V5H31zM32,4H33V5H32zM34,4H35V5H34zM2,5H3V6H2zM4,5H5V6H4zM5,5H6V6H5zM6,5H7V6H6zM8,5H9V6H8zM10,5H11V6H10zM11,5H12V6H11zM12,5H13V6H12zM16,5H17V6H16zM18,5H19V6H18zM19,5H20V6H19zM21,5H22V6H21zM22,5H23V6H22zM24,5H25V6H24zM26,5H27V6H26zM28,5H29V6H28zM30,5H31V6H30zM31,5H32V6H31zM32,5H33V6H32zM34,5H35V6H34zM2,6H3V7H2zM4,6H5V7H4zM5,6H6V7H5zM6,6H7V7H6zM8,6H9V7H8zM11,6H12V7H11zM12,6H13V7H12zM13,6H14V7H13zM16,6H17V7H16zM19,6H20V7H19zM21,6H22V7H21zM24,6H25V7H24zM26,6H27V7H26zM28,6H29V7H28zM30,6H31V7H30zM31,6H32V7H31zM32,6H33V7H32zM34,6H35V7H34zM2,7H3V8H2zM8,7H9V8H8zM12,7H13V8H12zM13,7H14V8H13zM14,7H15V8H14zM15,7H16V8H15zM16,7H17V8H16zM20,7H21V8H20zM21,7H22V8H21zM22,7H23V8H22zM23,7H24V8H23zM24,7H25V8H24zM26,7H27V8H26zM28,7H29V8H28zM34,7H35V8H34zM2,8H3V9H2zM3,8H4V9H3zM4,8H5V9H4zM5,8H6V9H5zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM22,8H23V9H22zM24,8H25V9H24zM26,8H27V9H26zM28,8H29V9H28zM29,8H30V9H29zM30,8H31V9H30zM31,8H32V9H31zM32,8H33V9H32zM33,8H34V9H33zM34,8H35V9H34zM10,9H11V10H10zM14,9H15V10H14zM19,9H20V10H19zM20,9H21V10H20zM21,9H22V10H21zM25,9H26V10H25zM26,9H27V10H26zM2,10H3V11H2zM4,10H5V11H4zM5,10H6V11H5zM7,10H8V11H7zM8,10H9V11H8zM9,10H10V11H9zM11,10H12V11H11zM14,10H15V11H14zM16,10H17V11H16zM19,10H20V11H19zM23,10H24V11H23zM24,10H25V11H24zM26,10H27V11H26zM28,10H29V11H28zM31,10H32V11H31zM33,10H34V11H33zM34,10H35V11H34zM3,11H4V12H3zM5,11H6V12H5zM13,11H14V12H13zM16,11H17V12H16zM18,11H19V12H18zM19,11H20V12H19zM20,11H21V12H20zM21,11H22V12H21zM22,11H23V12H22zM23,11H24V12H23zM25,11H26V12H25zM28,11H29V12H28zM29,11H30V12H29zM31,11H32V12H31zM32,11H33V12H32zM34,11H35V12H34zM2,12H3V13H2zM4,12H5V13H4zM5,12H6V13H5zM7,12H8V13H7zM8,12H9V13H8zM10,12H11V13H10zM12,12H13V13H12zM13,12H14V13H13zM16,12H17V13H16zM18,12H19V13H18zM22,12H23V13H22zM24,12H25V13H24zM25,12H26V13H25zM27,12H28V13H27zM28,12H29V13H28zM29,12H30V13H29zM30,12H31V13H30zM31,12H32V13H31zM33,12H34V13H33zM34,12H35V13H34zM2,13H3V14H2zM3,13H4V14H3zM4,13H5V14H4zM6,13H7V14H6zM9,13H10V14H9zM10,13H11V14H10zM11,13H12V14H11zM14,13H15V14H14zM15,13H16V14H15zM16,13H17V14H16zM20,13H21V14H20zM22,13H23V14H22zM24,13H25V14H24zM29,13H30V14H29zM31,13H32V14H31zM34,13H35V14H34zM5,14H6V15H5zM6,14H7V15H6zM8,14H9V15H8zM9,14H10V15H9zM10,14H11V15H10zM11,14H12V15H11zM14,14H15V15H14zM19,14H20V15H19zM24,14H25V15H24zM25,14H26V15H25zM26,14H27V15H26zM27,14H28V15H27zM30,14H31V15H30zM31,14H32V15H31zM33,14H34V15H33zM34,14H35V15H34zM2,15H3V16H2zM3,15H4V16H3zM4,15H5V16H4zM9,15H10V16H9zM10,15H11V16H10zM14,15H15V16H14zM15,15H16V16H15zM18,15H19V16H18zM20,15H21V16H20zM21,15H22V16H21zM23,15H24V16H23zM26,15H27V16H26zM29,15H30V16H29zM33,15H34V16H33zM2,16H3V17H2zM4,16H5V17H4zM6,16H7V17H6zM8,16H9V17H8zM9,16H10V17H9zM11,16H12V17H11zM12,16H13V17H12zM15,16H16V17H15zM17,16H18V17H17zM18,16H19V17H18zM20,16H21V17H20zM21,16H22V17H21zM22,16H23V17H22zM23,16H24V17H23zM26,16H27V17H26zM28,16H29V17H28zM32,16H33V17H32zM6,17H7V18H6zM9,17H10V18H9zM13,17H14V18H13zM14,17H15V18H14zM16,17H17V18H16zM18,17H19V18H18zM21,17H22V18H21zM22,17H23V18H22zM23,17H24V18H23zM27,17H28V18H27zM28,17H29V18H28zM31,17H32V18H31zM32,17H33V18H32zM3,18H4V19H3zM6,18H7V19H6zM7,18H8V19H7zM8,18H9V19H8zM10,18H11V19H10zM11,18H12V19H11zM13,18H14V19H13zM16,18H17V19H16zM17,18H18V19H17zM20,18H21V19H20zM22,18H23V19H22zM23,18H24V19H23zM24,18H25V19H24zM27,18H28V19H27zM28,18H29V19H28zM30,18H31V19H30zM31,18H32V19H31zM32,18H33V19H32zM3,19H4V20H3zM7,19H8V20H7zM9,19H10V20H9zM10,19H11V20H10zM11,19H12V20H11zM16,19H17V20H16zM17,19H18V20H17zM18,19H19V20H18zM22,19H23V20H22zM24,19H25V20H24zM25,19H26V20H25zM26,19H27V20H26zM27,19H28V20H27zM28,19H29V20H28zM30,19H31V20H30zM31,19H32V20H31zM33,19H34V20H33zM34,19H35V20H34zM2,20H3V21H2zM5,20H6V21H5zM6,20H7V21H6zM8,20H9V21H8zM9,20H10V21H9zM10,20H11V21H10zM12,20H13V21H12zM13,20H14V21H13zM14,20H15V21H14zM15,20H16V21H15zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM19,20H20V21H19zM20,20H21V21H20zM22,20H23V21H22zM23,20H24V21H23zM26,20H27V21H26zM27,20H28V21H27zM28,20H29V21H28zM29,20H30V21H29zM30,20H31V21H30zM32,20H33V21H32zM6,21H7V22H6zM11,21H12V22H11zM12,21H13V22H12zM14,21H15V22H14zM15,21H16V22H15zM16,21H17V22H16zM18,21H19V22H18zM19,21H20V22H19zM20,21H21V22H20zM21,21H22V22H21zM24,21H25V22H24zM25,21H26V22H25zM26,21H27V22H26zM30,21H31V22H30zM33,21H34V22H33zM3,22H4V23H3zM8,22H9V23H8zM9,22H10V23H9zM12,22H13V23H12zM14,22H15V23H14zM15,22H16V23H15zM17,22H18V23H17zM18,22H19V23H18zM19,22H20V23H19zM20,22H21V23H20zM22,22H23V23H22zM23,22H24V23H23zM31,22H32V23H31zM32,22H33V23H32zM34,22H35V23H34zM2,23H3V24H2zM3,23H4V24H3zM9,23H10V24H9zM10,23H11V24H10zM12,23H13V24H12zM14,23H15V24H14zM15,23H16V24H15zM16,23H17V24H16zM17,23H18V24H17zM20,23H21V24H20zM21,23H22V24H21zM22,23H23V24H22zM23,23H24V24H23zM25,23H26V24H25zM28,23H29V24H28zM34,23H35V24H34zM4,24H5V25H4zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM15,24H16V25H15zM16,24H17V25H16zM20,24H21V25H20zM23,24H24V25H23zM25,24H26V25H25zM26,24H27V25H26zM27,24H28V25H27zM28,24H29V25H28zM29,24H30V25H29zM31,24H32V25H31zM33,24H34V25H33zM34,24H35V25H34zM3,25H4V26H3zM4,25H5V26H4zM5,25H6V26H5zM6,25H7V26H6zM9,25H10V26H9zM10,25H11V26H10zM14,25H15V26H14zM18,25H19V26H18zM21,25H22V26H21zM22,25H23V26H22zM28,25H29V26H28zM29,25H30V26H29zM31,25H32V26H31zM33,25H34V26H33zM34,25H35V26H34zM2,26H3V27H2zM7,26H8V27H7zM8,26H9V27H8zM11,26H12V27H11zM14,26H15V27H14zM17,26H18V27H17zM19,26H20V27H19zM21,26H22V27H21zM24,26H25V27H24zM26,26H27V27H26zM27,26H28V27H27zM28,26H29V27H28zM29,26H30V27H29zM30,26H31V27H30zM34,26H35V27H34zM10,27H11V28H10zM11,27H12V28H11zM12,27H13V28H12zM14,27H15V28H14zM15,27H16V28H15zM16,27H17V28H16zM17,27H18V28H17zM18,27H19V28H18zM20,27H21V28H20zM21,27H22V28H21zM22,27H23V28H22zM23,27H24V28H23zM26,27H27V28H26zM30,27H31V28H30zM31,27H32V28H31zM2,28H3V29H2zM3,28H4V29H3zM4,28H5V29H4zM5,28H6V29H5zM6,28H7V29H6zM7,28H8V29H7zM8,28H9V29H8zM10,28H11V29H10zM12,28H13V29H12zM15,28H16V29H15zM21,28H22V29H21zM22,28H23V29H22zM25,28H26V29H25zM26,28H27V29H26zM28,28H29V29H28zM30,28H31V29H30zM2,29H3V30H2zM8,29H9V30H8zM10,29H11V30H10zM11,29H12V30H11zM12,29H13V30H12zM13,29H14V30H13zM15,29H16V30H15zM18,29H19V30H18zM20,29H21V30H20zM22,29H23V30H22zM23,29H24V30H23zM25,29H26V30H25zM26,29H27V30H26zM30,29H31V30H30zM31,29H32V30H31zM32,29H33V30H32zM34,29H35V30H34zM2,30H3V31H2zM4,30H5V31H4zM5,30H6V31H5zM6,30H7V31H6zM8,30H9V31H8zM12,30H13V31H12zM13,30H14V31H13zM14,30H15V31H14zM15,30H16V31H15zM16,30H17V31H16zM17,30H18V31H17zM18,30H19V31H18zM20,30H21V31H20zM21,30H22V31H21zM22,30H23V31H22zM23,30H24V31H23zM24,30H25V31H24zM25,30H26V31H25zM26,30H27V31H26zM27,30H28V31H27zM28,30H29V31H28zM29,30H30V31H29zM30,30H31V31H30zM32,30H33V31H32zM34,30H35V31H34zM2,31H3V32H2zM4,31H5V32H4zM5,31H6V32H5zM6,31H7V32H6zM8,31H9V32H8zM10,31H11V32H10zM11,31H12V32H11zM14,31H15V32H14zM15,31H16V32H15zM17,31H18V32H17zM23,31H24V32H23zM25,31H26V32H25zM29,31H30V32H29zM31,31H32V32H31zM34,31H35V32H34zM2,32H3V33H2zM4,32H5V33H4zM5,32H6V33H5zM6,32H7V33H6zM8,32H9V33H8zM10,32H11V33H10zM12,32H13V33H12zM13,32H14V33H13zM15,32H16V33H15zM16,32H17V33H16zM17,32H18V33H17zM18,32H19V33H18zM19,32H20V33H19zM20,32H21V33H20zM22,32H23V33H22zM24,32H25V33H24zM28,32H29V33H28zM29,32H30V33H29zM31,32H32V33H31zM32,32H33V33H32zM2,33H3V34H2zM8,33H9V34H8zM11,33H12V34H11zM12,33H13V34H12zM17,33H18V34H17zM18,33H19V34H18zM19,33H20V34H19zM21,33H22V34H21zM22,33H23V34H22zM24,33H25V34H24zM25,33H26V34H25zM26,33H27V34H26zM27,33H28V34H27zM28,33H29V34H28zM29,33H30V34H29zM30,33H31V34H30zM31,33H32V34H31zM34,33H35V34H34zM2,34H3V35H2zM3,34H4V35H3zM4,34H5V35H4zM5,34H6V35H5zM6,34H7V35H6zM7,34H8V35H7zM8,34H9V35H8zM10,34H11V35H10zM13,34H14V35H13zM14,34H15V35H14zM16,34H17V35H16zM17,34H18V35H17zM18,34H19V35H18zM19,34H20V35H19zM20,34H21V35H20zM21,34H22V35H21zM23,34H24V35H23zM25,34H26V35H25zM27,34H28V35H27zM30,34H31V35H30zM32,34H33V35H32z" id="qr-path" fill="#000000" fill-opacity="1" fill-rule="nonzero" stroke="none"/></svg></div><p class="sm mut" style="margin:0;text-align:center">Scan to open the repository</p></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> Scan now; it stays public. Every demo runs in seconds, so you can replay this session at your own pace or show it to your students next semester.</div></section>
+
+<section class="s"><div class="top"><h2>Four ideas to take home</h2><span class="sec">SUMMARY</span></div>
+<div class="body g4">
+<div class="p"><h3>1 · The gap</h3><p class="sm" style="margin:0">Data in use is unprotected. FHE lets a server compute on ciphertexts it cannot read.</p></div>
+<div class="p"><h3>2 · Noise</h3><p class="sm" style="margin:0">Hiding data in noise (LWE) gives security, including against quantum computers. Managing that noise is the engineering challenge.</p></div>
+<div class="p"><h3>3 · The toolkit</h3><p class="sm" style="margin:0">Packing for throughput, levels as a budget, polynomial approximations for non-polynomial functions, bootstrapping for depth.</p></div>
+<div class="p"><h3>4 · Today</h3><p class="sm" style="margin:0">Shallow computations are practical now (our case study: 79 students in about a second). Deep ones are the research frontier.</p></div>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> Summarise in one breath, then open for questions before handing back.</div></section>
+
+<section class="s title"><div class="body">
+<div class="kick">THANK YOU</div>
+<h1>Questions?</h1>
+<p style="font-size:22px;color:#cbd5e1;margin:0;max-width:40ch">The server computed. The university got its answers. Nobody saw a single student's data.</p>
+<p style="margin:24px 0 0;font-size:18px"><b>Somil Kumar Gupta</b> · School of Computing, DIT University, Dehradun<br><span style="color:#94a3b8">github.com/fhe-from-zero/fhe-fundamentals-workshop</span></p>
+</div><div class="foot">References: Gentry (STOC 2009) · Regev (STOC 2005) · NIST FIPS 203 (2024) · OpenFHE (openfhe.org) · Cortez &amp; Silva (FUBUTEC 2008)</div>
+<div class="notes"><b>Then:</b> hand back to the session chair for the conclusion.</div></section>
+
+</main>
+<nav class="nav" aria-label="Slide controls"><button id="prev" aria-label="Previous slide">←</button><span id="pos">1 / 1</span><button id="next" aria-label="Next slide">→</button><button id="nt" aria-pressed="false">Notes</button><button id="fs">Full screen</button></nav>
+<script>{
+const deck=document.getElementById('deck'),S=[...deck.children],pos=document.getElementById('pos'),prog=document.getElementById('prog');
+let cur=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go=i=>{cur=Math.max(0,Math.min(S.length-1,i));S[cur].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'start',block:'nearest'})};
+const upd=()=>{cur=Math.round(deck.scrollLeft/deck.clientWidth);pos.textContent=(cur+1)+' / '+S.length;prog.style.width=((cur+1)/S.length*100)+'%'};
+deck.addEventListener('scroll',upd,{passive:true});upd();
+document.getElementById('prev').onclick=()=>go(cur-1);document.getElementById('next').onclick=()=>go(cur+1);
+const nt=document.getElementById('nt');nt.onclick=()=>{const on=document.body.classList.toggle('shownotes');nt.setAttribute('aria-pressed',on)};
+document.getElementById('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='n'||e.key==='N')nt.click();else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1)});
+addEventListener('resize',()=>go(cur));
+}</script>
+</body></html>
