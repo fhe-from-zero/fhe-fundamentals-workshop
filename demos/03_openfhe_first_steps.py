@@ -146,7 +146,7 @@ with timed("Building a bootstrapping-capable CKKS context and keys"):
     p.SetScalingTechnique(ScalingTechnique.FLEXIBLEAUTO)
     p.SetScalingModSize(59)
     p.SetFirstModSize(60)
-    BDEPTH = 24
+    BDEPTH = 30                     # bootstrapping uses about 19 levels; about 10 remain for computation
     p.SetMultiplicativeDepth(BDEPTH)
     bc = GenCryptoContext(p)
     enable(bc, PKESchemeFeature.ADVANCEDSHE, PKESchemeFeature.FHE)

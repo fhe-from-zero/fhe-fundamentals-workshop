@@ -1,20 +1,30 @@
 {
   "name": "FHE Fundamentals Workshop",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
   "postCreateCommand": "bash .devcontainer/setup.sh",
   "postAttachCommand": "cat .devcontainer/welcome.txt",
   "remoteEnv": {
     "PATH": "/home/vscode/.venv/bin:${containerEnv:PATH}",
     "VIRTUAL_ENV": "/home/vscode/.venv"
   },
-  "forwardPorts": [8501],
+  "forwardPorts": [
+    8501
+  ],
   "portsAttributes": {
-    "8501": { "label": "Case study dashboard", "onAutoForward": "openBrowser" }
+    "8501": {
+      "label": "FHE Lab",
+      "onAutoForward": "openBrowser"
+    }
   },
   "customizations": {
     "vscode": {
-      "extensions": ["ms-python.python"],
+      "extensions": [
+        "ms-python.python"
+      ],
       "settings": {
         "terminal.integrated.fontSize": 16,
         "editor.fontSize": 16,

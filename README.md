@@ -26,17 +26,23 @@ docker run -it --rm -p 8501:8501 fhe-workshop
 **Option C · Your own Python.** Needs Python 3.12 on Linux (the OpenFHE wheel on PyPI targets it):
 `pip install -r requirements.txt`.
 
-Then run:
+Then open the **FHE Lab** web app, which has all four demos as interactive pages:
 
-| Command | What it shows | Time |
-|---|---|---|
-| `python demos/01_homomorphism.py` | Textbook RSA multiplies, Paillier adds, through encryption | < 1 s |
-| `python demos/02_noise.py` | Learning With Errors: why noise means security, and why noise grows | < 1 s |
-| `python demos/03_openfhe_first_steps.py` | Real FHE: BFV integers, CKKS reals, levels, bootstrapping | ≈ 2 s |
-| `python case_study/run_case_study.py` | The case study, step by step in the terminal | ≈ 3 s |
-| `streamlit run case_study/app.py` | The case study as an interactive dashboard (port 8501) | live |
+```bash
+streamlit run app.py
+```
 
-Every demo pauses between steps: press **Enter** to continue. Add `--auto` to play straight through.
+In Codespaces it opens in a new browser tab (or use the **Ports** tab → port 8501). Every page also exists as a
+terminal script, so each result can be verified step by step in VS Code:
+
+| Web page (`streamlit run app.py`) | Terminal version | What it shows | Time |
+|---|---|---|---|
+| ① Homomorphism | `python demos/01_homomorphism.py` | Textbook RSA multiplies, Paillier adds, through encryption | < 1 s |
+| ② Noise and LWE | `python demos/02_noise.py` | Learning With Errors: why noise means security, and why noise grows | < 1 s |
+| ③ Real FHE (OpenFHE) | `python demos/03_openfhe_first_steps.py` | BFV integers, CKKS reals, levels, bootstrapping | ≈ 2 s |
+| ④ Case study | `python case_study/run_case_study.py` | Encrypted ML prediction, client and server | ≈ 3 s |
+
+Terminal demos pause between steps: press **Enter** to continue, or add `--auto` to play straight through.
 
 ---
 
@@ -66,8 +72,10 @@ to compute on data, a server normally has to decrypt it. AI and cloud services m
 ## What is in this repository
 
 ```
-demos/          the three fundamentals demos (rich terminal output, presenter-paced)
-case_study/     model training, client/server FHE pipeline, terminal walkthrough, Streamlit dashboard
+app.py          the FHE Lab web app (streamlit run app.py)
+web/            the web pages for the fundamentals demos
+demos/          the same three demos in the terminal (rich output, presenter-paced)
+case_study/     model training, client/server FHE pipeline, terminal walkthrough, dashboard page
   data/         UCI Student Performance (mathematics) with its citation and licence
 exercises/      six follow-up tasks for self-study or for your own students
 slides/         the session deck
