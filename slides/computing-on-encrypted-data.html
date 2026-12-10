@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Computing on Encrypted Data</title>
+<title>Beyond Post-Quantum: Computing on Encrypted Data</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,8 @@ svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif}s
 .notes{display:none;border-top:2px dashed var(--line);margin:0 max(4vw,22px) 70px;padding:10px 0;font-size:15px;color:var(--mut)}
 .notes b{color:var(--ink)}
 body.shownotes .notes{display:block}.title .notes,.divider .notes{color:#e2e8f0}.title .notes b,.divider .notes b{color:#fff}
-.foot{position:absolute;left:max(4vw,22px);bottom:16px;font-size:12.5px;color:var(--soft)}
+.foot{position:absolute;left:max(4vw,22px);bottom:14px;font-size:12.5px;line-height:1.35;color:var(--soft);max-width:calc(100% - max(4vw,22px) - 380px)}
+@media print{.foot{max-width:none;right:max(4vw,22px)}}
 .title .foot,.divider .foot{color:#94a3b8}
 .nav{position:fixed;right:14px;bottom:12px;display:flex;gap:8px;align-items:center;z-index:5}
 .nav button{min-width:44px;height:44px;border-radius:8px;border:1px solid #334155;background:#fff;color:#0F172A;font:600 15px Inter;cursor:pointer;padding:0 12px}
@@ -76,28 +77,28 @@ body.shownotes .notes{display:block}.title .notes,.divider .notes{color:#e2e8f0}
 
 <!-- ======================= TITLE ======================= -->
 <section class="s title"><div class="body">
-<div class="kick">FACULTY DEVELOPMENT PROGRAMME · HANDS-ON SESSION</div>
-<h1>Computing on Encrypted Data</h1>
+<div class="kick">FDP · CYBER SECURITY: AI IMPLICATIONS · MANIPAL UNIVERSITY JAIPUR · 12 DECEMBER 2026</div>
+<h1 style="max-width:22ch">Beyond Post-Quantum: Computing on Encrypted Data</h1>
 <p style="font-size:clamp(20px,2vw,27px);color:#cbd5e1;max-width:44ch;margin:0">Fully Homomorphic Encryption from ground zero: the idea, the fundamentals, and an encrypted machine-learning case study</p>
 <p style="margin:26px 0 0;font-size:19px"><b>Somil Kumar Gupta</b><br><span style="color:#94a3b8">School of Computing, DIT University, Dehradun</span></p>
 </div><div class="foot">Material: github.com/fhe-from-zero/fhe-fundamentals-workshop</div>
-<div class="notes"><b>Say:</b> Thank you. In the next ninety minutes we start from zero: why encrypted computation is needed, what makes it possible, why it is hard, and then a complete case study you can rerun yourself. Every demonstration you see is in a public repository.</div></section>
+<div class="notes"><b>Say:</b> Thank you, sir. Dr. Saini left us with one question: post-quantum cryptography protects data at rest and in transit, so who protects it while AI is using it? In the next ninety minutes we start from zero: why encrypted computation is needed, what makes it possible, why it is hard, and then a complete case study you can rerun yourself. Every demonstration you see is in a public repository.</div></section>
 
 <!-- ======================= ROADMAP ======================= -->
 <section class="s"><div class="top"><h2>The plan for the next 90 minutes</h2><span class="sec">ROADMAP</span></div>
 <div class="body g4">
-<div class="p"><h3>1 · Why</h3><p class="sm" style="margin:0">Data is protected at rest and in transit, but not while it is being used. What can close that gap?</p></div>
+<div class="p"><h3>1 · Why</h3><p class="sm" style="margin:0">Post-quantum cryptography protects data at rest and in transit. Who protects it while AI is using it?</p></div>
 <div class="p"><h3>2 · Fundamentals</h3><p class="sm" style="margin:0">Homomorphism, noise and Learning With Errors, levels, packing and bootstrapping.</p><p class="xs" style="margin:8px 0 0">FHE Lab pages ①–③</p></div>
 <div class="p"><h3>3 · Case study</h3><p class="sm" style="margin:0">An AI service predicts which students need support, without seeing any student's data.</p><p class="xs" style="margin:8px 0 0">FHE Lab page ④</p></div>
-<div class="p"><h3>4 · Reality</h3><p class="sm" style="margin:0">What it costs, where it is deployed, what is still open, and how to reuse everything.</p></div>
+<div class="p"><h3>4 · Reality</h3><p class="sm" style="margin:0">Cost, deployments, open problems, and back to the opening concerns.</p></div>
 <div style="grid-column:1/-1" class="prob"><b>Format:</b> every step is a <b>problem</b>, then its <b>explanation</b>, then a <b>demonstration</b> that runs in seconds.</div>
 </div><div class="foot">Computing on Encrypted Data · FDP</div>
 <div class="notes"><b>Say:</b> Four blocks. Each idea arrives as a question first, so the answer has somewhere to land.</div></section>
 
 <!-- ======================= PART 1 ======================= -->
-<section class="s divider"><div class="body"><div class="num">01</div><h1>Why we need to compute on encrypted data</h1><p style="font-size:22px;opacity:.9;margin:0">The gap that encryption has never covered</p></div></section>
+<section class="s divider"><div class="body"><div class="num">01</div><h1>Why we need to compute on encrypted data</h1><p style="font-size:22px;opacity:.9;margin:0">The gap that even post-quantum encryption leaves open</p></div></section>
 
-<section class="s"><div class="top"><h2>Encryption protects data at rest and in transit, but not in use</h2><span class="sec">1 · WHY</span></div>
+<section class="s"><div class="top"><h2>Even post-quantum encryption protects data at rest and in transit, not in use</h2><span class="sec">1 · WHY</span></div>
 <div class="body g64">
 <svg viewBox="0 0 620 330" role="img" aria-label="Three states of data: at rest and in transit encrypted, in use exposed">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
@@ -108,14 +109,14 @@ body.shownotes .notes{display:block}.title .notes,.divider .notes{color:#e2e8f0}
 <g transform="translate(77,98)"><rect y="24" width="46" height="38" rx="6" fill="#15803D"/><path d="M9 24v-9a14 14 0 0 1 28 0v9" fill="none" stroke="#15803D" stroke-width="6"/></g>
 <g transform="translate(287,98)"><rect y="24" width="46" height="38" rx="6" fill="#15803D"/><path d="M9 24v-9a14 14 0 0 1 28 0v9" fill="none" stroke="#15803D" stroke-width="6"/></g>
 <g transform="translate(497,98)"><rect y="24" width="46" height="38" rx="6" fill="#B91C1C"/><path d="M9 24v-9a14 14 0 0 1 28 0v-4" fill="none" stroke="#B91C1C" stroke-width="6"/></g>
-<text x="100" y="236" fill="#15803D" font-weight="600">AES, disk encryption</text><text x="310" y="236" fill="#15803D" font-weight="600">TLS, VPN</text><text x="520" y="236" fill="#B91C1C" font-weight="600">must decrypt to compute</text>
-<text x="310" y="300" font-size="18" font-weight="700">To compute an average, a model score or a search result,</text>
+<text x="100" y="236" fill="#15803D" font-weight="600">AES, disk encryption</text><text x="310" y="236" fill="#15803D" font-weight="600">TLS with ML-KEM</text><text x="520" y="236" fill="#B91C1C" font-weight="600">must decrypt to compute</text>
+<text x="310" y="300" font-size="18" font-weight="700">To compute an average, a model score or an AI answer,</text>
 <text x="310" y="324" font-size="18" font-weight="700">today's servers must first see the plaintext.</text></g></svg>
-<div><div class="prob"><b>Problem:</b> a university, hospital or bank wants a cloud or AI service to compute on confidential data. Who sees the data while it is being processed?</div>
-<ul class="sm" style="margin-top:16px"><li>The service provider and its administrators</li><li>Anyone who compromises the server</li><li>Logs, backups and memory dumps</li></ul>
+<div><div class="prob"><b>Problem:</b> a university, hospital or bank wants a cloud analytics or AI service, such as an assistant over its own records (RAG), to compute on confidential data. Who sees the data while it is being processed?</div>
+<ul class="sm" style="margin-top:16px"><li>The service provider and its administrators</li><li>Anyone who compromises the server</li><li>Logs, embeddings, backups and memory dumps</li></ul>
 <p class="sm mut">Contracts and policies help, but the data is still exposed.</p></div>
 </div><div class="foot">Computing on Encrypted Data · FDP</div>
-<div class="notes"><b>Say:</b> We have strong encryption for storage and networks. The moment a server computes, it decrypts. With cloud and AI services everywhere, that third state is where data actually lives most of the time. <b>Ask:</b> would you upload your students' marks to an external analytics or AI tool today?</div></section>
+<div class="notes"><b>Say:</b> This picks up exactly where Dr. Saini stopped. The post-quantum migration upgrades the first two boxes. The moment a server computes, it decrypts. With cloud and AI services everywhere, that third state is where data actually lives most of the time. <b>Ask:</b> would you upload your students' marks to an external analytics or AI tool today?</div></section>
 
 <section class="s"><div class="top"><h2>Four ways to protect data in use, each trusting something different</h2><span class="sec">1 · WHY</span></div>
 <div class="body">
@@ -203,7 +204,7 @@ two encrypted values: addition only.</span></div>
 
 <section class="s"><div class="top"><h2>From an open question to a deployed technology</h2><span class="sec">2 · FUNDAMENTALS</span></div>
 <div class="body">
-<div class="tl" role="img" aria-label="Timeline of FHE and lattice cryptography from 1978 to 2024"><div class="tl-c"><div class="tl-y">1978</div><div class="tl-d"></div><div class="tl-t">Rivest, Adleman and Dertouzos pose the question</div></div><div class="tl-c"><div class="tl-y">2005</div><div class="tl-d"></div><div class="tl-t">Regev: Learning With Errors</div></div><div class="tl-c"><div class="tl-y">2009</div><div class="tl-d key"></div><div class="tl-t">Gentry: first FHE, with bootstrapping</div></div><div class="tl-c"><div class="tl-y">2011–12</div><div class="tl-d"></div><div class="tl-t">BGV and BFV (integers)</div></div><div class="tl-c"><div class="tl-y">2016–17</div><div class="tl-d"></div><div class="tl-t">TFHE (bits) and CKKS (reals)</div></div><div class="tl-c"><div class="tl-y">2018</div><div class="tl-d"></div><div class="tl-t">Community security standard for HE</div></div><div class="tl-c"><div class="tl-y">2021–22</div><div class="tl-d"></div><div class="tl-t">Edge Password Monitor; OpenFHE released</div></div><div class="tl-c"><div class="tl-y">2024</div><div class="tl-d"></div><div class="tl-t">ML-KEM (FIPS 203); Apple iOS 18 uses BFV</div></div></div>
+<div class="tl" role="img" aria-label="Timeline of FHE and lattice cryptography from 1978 to 2026"><div class="tl-c"><div class="tl-y">1978</div><div class="tl-d"></div><div class="tl-t">Rivest, Adleman and Dertouzos pose the question</div></div><div class="tl-c"><div class="tl-y">2005</div><div class="tl-d"></div><div class="tl-t">Regev: Learning With Errors</div></div><div class="tl-c"><div class="tl-y">2009</div><div class="tl-d key"></div><div class="tl-t">Gentry: first FHE, with bootstrapping</div></div><div class="tl-c"><div class="tl-y">2011–12</div><div class="tl-d"></div><div class="tl-t">BGV and BFV (integers)</div></div><div class="tl-c"><div class="tl-y">2016–17</div><div class="tl-d"></div><div class="tl-t">TFHE (bits) and CKKS (reals)</div></div><div class="tl-c"><div class="tl-y">2018</div><div class="tl-d"></div><div class="tl-t">Community security standard for HE</div></div><div class="tl-c"><div class="tl-y">2021–22</div><div class="tl-d"></div><div class="tl-t">Edge Password Monitor; OpenFHE released</div></div><div class="tl-c"><div class="tl-y">2024–26</div><div class="tl-d"></div><div class="tl-t">ML-KEM standard; post-quantum migration accelerates</div></div></div>
 <p class="lead" style="text-align:center;margin:0">The post-quantum standard and modern FHE grew from the <b>same root</b>: Learning With Errors.</p>
 </div><div class="foot">Computing on Encrypted Data · FDP</div>
 <div class="notes"><b>Say:</b> If you remember one link today: ML-KEM, the NIST post-quantum standard, and today's FHE schemes rest on the same hard problem. Let's see what that problem is.</div></section>
@@ -218,10 +219,10 @@ two encrypted values: addition only.</span></div>
 <p class="sm" style="margin-bottom:0">The same elimination now returns garbage. At real sizes, no known classical or quantum algorithm solves it efficiently.</p></div>
 <div><p class="lead">Encrypting with LWE hides the message beside the noise:</p>
 <div class="eq" style="font-size:22px">b = a·s + e + m·⌊q/2⌋</div>
-<ul class="sm"><li>Decrypt: compute b − a·s. Near 0 → bit 0, near q/2 → bit 1.</li><li>Works only while the noise e stays below q/4.</li><li><b>ML-KEM</b> uses Module-LWE (q = 3329). <b>BFV, BGV, CKKS</b> use Ring-LWE.</li></ul>
+<ul class="sm"><li>Decrypt: compute b − a·s. Near 0 → bit 0, near q/2 → bit 1.</li><li>Works only while the noise e stays below q/4.</li><li><b>ML-KEM</b> uses Module-LWE (q = 3329). <b>BFV, BGV, CKKS</b> use Ring-LWE.</li><li>Same family as the new standards, and under the same scrutiny: the 30 Nov 2026 lattice papers are theoretical, with no practical impact.</li></ul>
 <div class="prob"><b>The catch:</b> every operation on ciphertexts also operates on the noise.</div></div>
 </div><div class="foot">Regev, STOC 2005 · NIST FIPS 203 (2024)</div>
-<div class="notes"><b>Say:</b> The noise is the security. Remove it and the scheme is broken by first-year linear algebra; we will literally do that in the next demo.</div></section>
+<div class="notes"><b>Say:</b> The noise is the security. Remove it and the scheme is broken by first-year linear algebra; we will literally do that in the next demo. <b>If asked about the lattice papers Dr. Saini mentioned:</b> they describe a quantum attack on structured lattices at a cost far beyond any real machine; they lower long-term confidence, which is why parameters stay conservative and systems stay crypto-agile.</div></section>
 
 <section class="s"><div class="top"><h2>Every operation grows the noise: slowly when adding, explosively when multiplying</h2><span class="sec">2 · FUNDAMENTALS</span></div>
 <div class="body g64">
@@ -410,7 +411,7 @@ extra multiplication 3   <span class="r">refused: out of levels</span>
 <div class="notes"><b>Say:</b> Privacy here is nearly free in accuracy and affordable in time. The price is in size: megabytes per query and tens of megabytes of keys, sent once.</div></section>
 
 <!-- ======================= PART 4 ======================= -->
-<section class="s divider"><div class="body"><div class="num">04</div><h1>Reality: cost, deployment, open problems</h1><p style="font-size:22px;opacity:.9;margin:0">And how to reuse everything you saw today</p></div></section>
+<section class="s divider"><div class="body"><div class="num">04</div><h1>Reality: cost, deployment, open problems</h1><p style="font-size:22px;opacity:.9;margin:0">Back to the opening concerns, and how to reuse everything you saw today</p></div></section>
 
 <section class="s"><div class="top"><h2>Deep computations need bootstrapping, and bootstrapping is expensive</h2><span class="sec">4 · REALITY</span></div>
 <div class="body g2">
@@ -444,6 +445,20 @@ extra multiplication 3   <span class="r">refused: out of levels</span>
 </div><div class="foot">Computing on Encrypted Data · FDP</div>
 <div class="notes"><b>Say:</b> My own PhD work sits in the first bullet: understanding and improving CKKS bootstrapping on ordinary CPUs. Keep it brief; the results are under review.</div></section>
 
+<section class="s"><div class="top"><h2>Back to the opening concerns</h2><span class="sec">4 · REALITY</span></div>
+<div class="body" style="gap:14px">
+<table style="font-size:17px"><thead><tr><th style="width:30%">Concern raised in the opening</th><th style="width:36%">What answers it</th><th>Where it stands</th></tr></thead><tbody>
+<tr><td><b>RSA and elliptic curves under pressure</b> from quantum computers and AI-assisted cryptanalysis</td><td><b>Post-quantum cryptography:</b> ML-KEM, ML-DSA</td><td>Key exchange largely deployed; certificates still to come (2027)</td></tr>
+<tr><td><b>Harvest now, decrypt later</b></td><td>Lattice-based encryption, for data sent, stored <i>and</i> computed on</td><td>FHE ciphertexts already rest on Ring-LWE, believed hard for quantum computers</td></tr>
+<tr style="background:#F0FDFA"><td><b>AI and RAG services see data in plaintext</b></td><td><b>FHE:</b> encrypted prediction (today's case study); encrypted retrieval (a research direction)</td><td>Practical for shallow computations; deep ones wait on cheaper bootstrapping</td></tr>
+</tbody></table>
+<div class="g2" style="display:grid;gap:14px">
+<div class="prob"><b>Honest limit 1 · cost:</b> deep encrypted computation still costs seconds per bootstrap and gigabytes of keys.</div>
+<div class="prob"><b>Honest limit 2 · trust in lattices:</b> under intense scrutiny; keep parameters conservative and systems crypto-agile.</div></div>
+<p class="lead" style="text-align:center;margin:0">Post-quantum cryptography protects data <b>at rest and in transit</b>. FHE protects it <b>in use</b>. Both stand on <b>Learning With Errors</b>.</p>
+</div><div class="foot">Computing on Encrypted Data · FDP</div>
+<div class="notes"><b>Say:</b> Close the loop with Dr. Saini's opening. The post-quantum migration answers the RSA scare. FHE answers the question the migration leaves open: data in use by AI. Be honest about both limits; this audience will respect it.</div></section>
+
 <section class="s"><div class="top"><h2>Everything you saw today is yours to reuse</h2><span class="sec">4 · TAKE HOME</span></div>
 <div class="body g64">
 <div><p class="lead"><b>github.com/fhe-from-zero/fhe-fundamentals-workshop</b></p>
@@ -459,8 +474,8 @@ extra multiplication 3   <span class="r">refused: out of levels</span>
 
 <section class="s"><div class="top"><h2>Four ideas to take home</h2><span class="sec">SUMMARY</span></div>
 <div class="body g4">
-<div class="p"><h3>1 · The gap</h3><p class="sm" style="margin:0">Data in use is unprotected. FHE lets a server compute on ciphertexts it cannot read.</p></div>
-<div class="p"><h3>2 · Noise</h3><p class="sm" style="margin:0">Hiding data in noise (LWE) gives security, including against quantum computers. Managing that noise is the engineering challenge.</p></div>
+<div class="p"><h3>1 · The gap</h3><p class="sm" style="margin:0">Post-quantum cryptography protects data at rest and in transit. FHE protects it in use: a server computes on ciphertexts it cannot read.</p></div>
+<div class="p"><h3>2 · Noise</h3><p class="sm" style="margin:0">Hiding data in noise (LWE), the same foundation as ML-KEM, gives security against quantum computers. Managing that noise is the engineering challenge.</p></div>
 <div class="p"><h3>3 · The toolkit</h3><p class="sm" style="margin:0">Packing for throughput, levels as a budget, polynomial approximations for non-polynomial functions, bootstrapping for depth.</p></div>
 <div class="p"><h3>4 · Today</h3><p class="sm" style="margin:0">Shallow computations are practical now (our case study: 79 students in about a second). Deep ones are the research frontier.</p></div>
 </div><div class="foot">Computing on Encrypted Data · FDP</div>
@@ -471,8 +486,8 @@ extra multiplication 3   <span class="r">refused: out of levels</span>
 <h1>Questions?</h1>
 <p style="font-size:22px;color:#cbd5e1;margin:0;max-width:40ch">The server computed. The university got its answers. Nobody saw a single student's data.</p>
 <p style="margin:24px 0 0;font-size:18px"><b>Somil Kumar Gupta</b> · School of Computing, DIT University, Dehradun<br><span style="color:#94a3b8">github.com/fhe-from-zero/fhe-fundamentals-workshop</span></p>
-</div><div class="foot">References: Gentry (STOC 2009) · Regev (STOC 2005) · NIST FIPS 203 (2024) · OpenFHE (openfhe.org) · Cortez &amp; Silva (FUBUTEC 2008)</div>
-<div class="notes"><b>Then:</b> hand back to the session chair for the conclusion.</div></section>
+</div><div class="foot">References: Gentry (STOC 2009) · Regev (STOC 2005) · NIST FIPS 203 (2024) · NIST IR 8547 · OpenFHE (openfhe.org) · Cortez &amp; Silva (FUBUTEC 2008)</div>
+<div class="notes"><b>Then:</b> thank Manipal University Jaipur and the participants, and hand back to Dr. Hemraj Saini for the conclusion.</div></section>
 
 </main>
 <nav class="nav" aria-label="Slide controls"><button id="prev" aria-label="Previous slide">←</button><span id="pos">1 / 1</span><button id="next" aria-label="Next slide">→</button><button id="nt" aria-pressed="false">Notes</button><button id="fs">Full screen</button></nav>
