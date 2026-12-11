@@ -6,6 +6,8 @@ runs in a few seconds, so you can replay the whole session at your own pace.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/fhe-from-zero/fhe-fundamentals-workshop)
 
+**Prefer a story first?** Watch [How to Compute on Data You Can't See](https://www.youtube.com/watch?v=wTuUbQYBKTI) (6 minutes): the same ideas as this workshop, told through an exam cell and a cloud service.
+
 ---
 
 ## Start in two minutes
@@ -23,8 +25,8 @@ docker build -t fhe-workshop .
 docker run -it --rm -p 8501:8501 fhe-workshop
 ```
 
-**Option C · Your own Python.** Needs Python 3.12 on Linux (the OpenFHE wheel on PyPI targets it):
-`pip install -r requirements.txt`.
+**Option C · Your own Python.** Needs Python 3.12 on Linux, such as Ubuntu 24.04 (the OpenFHE wheel on PyPI targets it):
+`pip install -r requirements.txt`. On Windows, this works inside WSL with Ubuntu 24.04 (`wsl --install -d Ubuntu-24.04`); open `http://localhost:8501` in your Windows browser.
 
 Then open the **FHE Lab** web app, which has all four demos as interactive pages:
 
