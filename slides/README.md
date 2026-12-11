@@ -5,7 +5,7 @@ Somil Kumar Gupta · School of Computing, DIT University, Dehradun · FDP "Cyber
 
 | File | How to open |
 |---|---|
-| `computing-on-encrypted-data.pdf` | Click it on GitHub to view, or download it. 34 slides. |
+| `computing-on-encrypted-data.pdf` | Click it on GitHub to view, or download it. 35 slides. |
 | `computing-on-encrypted-data.html` | Download it and open it in a browser: arrow keys move between slides and **Full screen** presents. |
 
 The deck follows the same order as the FHE Lab pages (`streamlit run app.py`) and the terminal demos in `demos/` and `case_study/`.

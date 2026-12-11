@@ -163,6 +163,22 @@ body.shownotes .notes{display:block}.title .notes,.divider .notes{color:#e2e8f0}
 <p class="sm mut" style="margin:12px 0 0">Each allows only <b>one</b> operation. Can we have both?</p></div>
 </div><div class="foot">Computing on Encrypted Data · FDP</div></section>
 
+<section class="s"><div class="top"><h2>Everything we run today is in one public repository</h2><span class="sec">2 · BEFORE THE DEMOS</span></div>
+<div class="body g64">
+<div><p class="lead"><b>github.com/fhe-from-zero/fhe-fundamentals-workshop</b></p>
+<table style="font-size:17px"><thead><tr><th style="width:34%">In the repository</th><th>What it gives you</th></tr></thead><tbody>
+<tr><td><b>FHE Lab</b> <span class="mono" style="font-size:14px">app.py, web/</span></td><td>the web app with the four interactive demo pages</td></tr>
+<tr><td><span class="mono" style="font-size:15px">demos/</span></td><td>the same demos as step-by-step terminal scripts, to verify every result</td></tr>
+<tr><td><span class="mono" style="font-size:15px">case_study/</span></td><td>encrypted student-risk prediction: data, model, a separate university and AI service</td></tr>
+<tr><td><span class="mono" style="font-size:15px">exercises/</span></td><td>six exercises for your own students</td></tr>
+<tr><td><span class="mono" style="font-size:15px">slides/</span> + README</td><td>today's slides, how to start, and a 6-minute story video</td></tr>
+</tbody></table></div>
+<div><div class="p"><h3>Three ways to open the FHE Lab</h3>
+<ol class="sm" style="margin:0 0 10px;padding-left:1.2em"><li><b>One click in the browser:</b> “Open in GitHub Codespaces” on the README</li><li><b>Your own laptop:</b> Docker, or WSL with Ubuntu 24.04 on Windows</li><li>Then one command:</li></ol>
+<div class="term" style="font-size:15px"><span class="k">streamlit run</span> app.py</div>
+<p class="sm mut" style="margin:10px 0 0">Today I am running exactly this on my laptop.</p></div></div>
+</div><div class="foot">MIT licence · use it in your own courses</div></section>
+
 <section class="s"><div class="top"><h2>Demo 1 · RSA multiplies, Paillier adds, neither does both</h2><span class="sec">2 · DEMO</span></div>
 <div class="body g2">
 <div class="demo"><h3>▶ FHE Lab · page ① Homomorphism</h3><code>streamlit run app.py</code>
@@ -185,7 +201,10 @@ two encrypted values: addition only.</span></div>
 <div><p class="lead">Work with bits and modulo 2:</p>
 <table><thead><tr><th>Logic gate</th><th>Arithmetic mod 2</th></tr></thead><tbody>
 <tr><td>XOR(a, b)</td><td class="mono">a + b</td></tr><tr><td>AND(a, b)</td><td class="mono">a × b</td></tr><tr><td>NOT(a)</td><td class="mono">a + 1</td></tr></tbody></table>
-<p class="sm mut">XOR, AND and the constant 1 form a complete set of gates, so <b>any circuit</b> can be built from additions and multiplications.</p></div>
+<div class="p" style="margin-top:12px;padding:12px 16px"><b>Example: add two 1-bit numbers</b>
+<div class="mono" style="font-size:16px;margin-top:6px">sum = a + b &nbsp;&nbsp;carry = a × b &nbsp;(mod 2)</div>
+<div class="mono" style="font-size:16px">1 + 1 → sum 0, carry 1 → binary <b>10</b> = 2</div>
+<p class="sm mut" style="margin:6px 0 0">Chain such adders to add any numbers; with XOR, AND and the constant 1, <b>any circuit</b> can be built.</p></div></div>
 <div><table><thead><tr><th>Type</th><th>Operations</th><th>How many</th><th>Examples</th></tr></thead><tbody>
 <tr><td>Partially HE</td><td>one of + or ×</td><td>unlimited</td><td>RSA, Paillier, ElGamal</td></tr>
 <tr><td>Somewhat / levelled HE</td><td>+ and ×</td><td>limited depth</td><td>BGV, BFV, CKKS without bootstrapping</td></tr>
@@ -202,14 +221,16 @@ two encrypted values: addition only.</span></div>
 <section class="s"><div class="top"><h2>Learning With Errors: a little noise turns easy algebra into a hard problem</h2><span class="sec">2 · FUNDAMENTALS</span></div>
 <div class="body g2">
 <div class="p"><h3>Without noise: school algebra</h3>
-<div class="mono" style="font-size:17px">b<sub>i</sub> = a<sub>i</sub> · s  (mod q)</div>
-<p class="sm">Given enough pairs (a<sub>i</sub>, b<sub>i</sub>), Gaussian elimination recovers the secret <b>s</b> instantly.</p>
+<div class="mono" style="font-size:16px">b<sub>i</sub> = a<sub>i</sub> · s  (mod q)</div>
+<div class="mono" style="font-size:15px;margin:6px 0 2px;color:#0F766E">x + y = 5,  x + 2y = 8  → subtract → y = 3, x = 2</div>
+<p class="sm" style="margin:0">Gaussian elimination: remove one unknown at a time; the secret <b>s</b> falls out instantly.</p>
 <h3 style="margin-top:16px">With noise: Learning With Errors</h3>
-<div class="mono" style="font-size:17px">b<sub>i</sub> = a<sub>i</sub> · s + e<sub>i</sub>  (mod q),  e<sub>i</sub> small</div>
-<p class="sm" style="margin-bottom:0">The same elimination now returns garbage. At real sizes, no known classical or quantum algorithm solves it efficiently.</p></div>
+<div class="mono" style="font-size:16px">b<sub>i</sub> = a<sub>i</sub> · s + e<sub>i</sub>  (mod q),  e<sub>i</sub> small</div>
+<div class="mono" style="font-size:15px;margin:6px 0 2px;color:#B91C1C">x + y = 5±1,  x + 2y = 8±1  → y = 3±2 …</div>
+<p class="sm" style="margin-bottom:0">Every step piles up the errors, and wrap-around mod q turns "almost right" into garbage. At real sizes, no known classical or quantum algorithm solves it efficiently.</p></div>
 <div><p class="lead">Encrypting with LWE hides the message beside the noise:</p>
 <div class="eq" style="font-size:22px">b = a·s + e + m·⌊q/2⌋</div>
-<ul class="sm"><li>Decrypt: compute b − a·s. Near 0 → bit 0, near q/2 → bit 1.</li><li>Works only while the noise e stays below q/4.</li><li><b>ML-KEM</b> uses Module-LWE (q = 3329). <b>BFV, BGV, CKKS</b> use Ring-LWE.</li><li>Same family as the new standards, and under the same scrutiny: the 30 Nov 2026 lattice papers are theoretical, with no practical impact.</li></ul>
+<ul class="sm"><li>Decrypt: compute b − a·s. Near 0 → bit 0, near q/2 → bit 1.</li><li>Works only while the noise e stays below q/4.</li><li><b>ML-KEM</b> uses Module-LWE (q = 3329). <b>BFV, BGV, CKKS</b> use Ring-LWE.</li><li>Same family as the new standards; the 30 Nov 2026 lattice papers are theoretical, with no practical impact.</li></ul>
 <div class="prob"><b>The catch:</b> every operation on ciphertexts also operates on the noise.</div></div>
 </div><div class="foot">Regev, STOC 2005 · NIST FIPS 203 (2024)</div></section>
 
@@ -250,18 +271,18 @@ two encrypted values: addition only.</span></div>
 <div class="body g2">
 <div><p class="lead">Ring-LWE replaces vectors of numbers with <b>polynomials</b> of degree N (the <b>ring dimension</b>, typically 2<sup>12</sup> to 2<sup>17</sup>).</p>
 <ul><li>Larger N → more security headroom, but bigger and slower ciphertexts</li><li>One ciphertext holds <b>thousands of values</b> in its <b>slots</b></li><li>One operation acts on every slot at once (SIMD)</li><li><b>Rotations</b> move values between slots, which is how sums are built</li></ul></div>
-<div><svg viewBox="0 0 520 260" role="img" aria-label="Many values packed into slots of one ciphertext">
+<div><svg viewBox="0 0 520 340" role="img" aria-label="Values packed into slots, and a sum built by rotate-and-add">
 <g font-size="14" text-anchor="middle">
-<text x="260" y="22" font-weight="700">one ciphertext = many slots</text>
-<g id="row"></g>
-<rect x="20" y="40" width="480" height="64" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
-<g fill="#0F766E"><rect x="34" y="54" width="48" height="36" rx="5"/><rect x="92" y="54" width="48" height="36" rx="5"/><rect x="150" y="54" width="48" height="36" rx="5"/><rect x="208" y="54" width="48" height="36" rx="5"/><rect x="266" y="54" width="48" height="36" rx="5"/><rect x="324" y="54" width="48" height="36" rx="5"/></g>
-<g fill="#fff" font-weight="700"><text x="58" y="78">35</text><text x="116" y="78">72</text><text x="174" y="78">40</text><text x="232" y="78">18</text><text x="290" y="78">88</text><text x="348" y="78">55</text></g>
-<text x="440" y="78" fill="#475569">… 8,192</text>
-<text x="260" y="140" font-weight="700">+5 to every slot: one operation</text>
-<text x="260" y="168" fill="#475569">rotate by 1: [72, 40, 18, 88, 55, …]</text>
-<text x="260" y="210" font-weight="700">sum of 64 slots = 6 rotate-and-add steps</text>
-<text x="260" y="236" fill="#475569">(log₂ 64 = 6)</text></g></svg></div>
+<text x="260" y="20" font-weight="700">one ciphertext = many slots</text>
+<rect x="20" y="32" width="480" height="58" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+<g fill="#0F766E"><rect x="34" y="43" width="48" height="36" rx="5"/><rect x="92" y="43" width="48" height="36" rx="5"/><rect x="150" y="43" width="48" height="36" rx="5"/><rect x="208" y="43" width="48" height="36" rx="5"/><rect x="266" y="43" width="48" height="36" rx="5"/><rect x="324" y="43" width="48" height="36" rx="5"/></g>
+<g fill="#fff" font-weight="700"><text x="58" y="67">35</text><text x="116" y="67">72</text><text x="174" y="67">40</text><text x="232" y="67">18</text><text x="290" y="67">88</text><text x="348" y="67">55</text></g>
+<text x="440" y="67" fill="#475569">… 8,192</text>
+<text x="260" y="116" font-weight="700">+5 to every slot: one operation</text>
+<text x="260" y="152" font-weight="700">Summing by rotate-and-add (4 slots)</text>
+<g font-family="JetBrains Mono, monospace" font-size="14.5" text-anchor="start"><text x="70" y="180">start</text><text x="250" y="180">[3, 1, 4, 2]</text><text x="70" y="203" fill="#475569">rotate by 2</text><text x="250" y="203" fill="#475569">[4, 2, 3, 1]</text><text x="70" y="226">add</text><text x="250" y="226">[7, 3, 7, 3]</text><text x="70" y="249" fill="#475569">rotate by 1</text><text x="250" y="249" fill="#475569">[3, 7, 3, 7]</text><text x="70" y="272" fill="#0F766E" font-weight="700">add</text><text x="250" y="272" fill="#0F766E" font-weight="700">[10, 10, 10, 10]</text></g>
+<text x="260" y="306" font-weight="700">every slot holds the total after 2 steps</text>
+<text x="260" y="330" fill="#475569">64 slots: 6 steps (log₂ 64 = 6)</text></g></svg></div>
 </div><div class="foot">Computing on Encrypted Data · FDP</div></section>
 
 <section class="s"><div class="top"><h2>Choose the scheme by the kind of data</h2><span class="sec">2 · FUNDAMENTALS</span></div>
@@ -291,7 +312,8 @@ two encrypted values: addition only.</span></div>
 <div class="body g2">
 <div><div class="prob"><b>Problem:</b> the budget is spent but the computation is not finished. Can the server restore the levels without the secret key?</div>
 <p class="lead" style="margin-top:16px">Gentry's idea: give the server an <b>encrypted copy of the secret key</b>, and let it run the <b>decryption procedure homomorphically</b>.</p>
-<p>The output encrypts the same value, with fresh noise and a refilled budget. The server never sees the key or the data.</p></div>
+<p>The output encrypts the same value, with fresh noise and a refilled budget. The server never sees the key or the data.</p>
+<div class="p" style="padding:12px 16px"><b>Picture it (Gentry's jeweller):</b> workers handle the gold only through the gloves of a locked box. Put the old box and a <b>locked copy of the key</b> into a new box; through the gloves, the key opens the old box <i>inside</i> the new one. Out comes the same gold, still locked, with fresh noise.</div></div>
 <div><svg viewBox="0 0 480 300" role="img" aria-label="CKKS bootstrapping stages">
 <g font-size="15" text-anchor="middle">
 <rect x="40" y="10" width="400" height="44" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2"/><text x="240" y="38" font-weight="700">exhausted ciphertext · 0–2 levels left</text>
@@ -330,19 +352,22 @@ extra multiplication 3   <span class="r">refused: out of levels</span>
 <tr><td><b>University</b> (client)</td><td>student records, secret key</td><td>the service's model</td></tr>
 <tr><td><b>AI service</b> (server)</td><td>trained model</td><td>any student's data or result</td></tr></tbody></table></div>
 <div class="p"><h3>The data</h3><p class="sm">UCI <i>Student Performance</i> dataset, mathematics course: 395 students from two Portuguese secondary schools.</p>
-<p class="sm"><b>At risk</b> = final grade below 10 of 20 (33% of students).</p>
+<p class="sm"><b>At risk</b> = final grade below 10 of 20 (33% of students). A grade of 10 or more = not at risk.</p>
+<p class="sm"><b>316</b> students train the model; <b>79</b> are kept aside to test it on students it has never seen.</p>
 <p class="sm" style="margin-bottom:0"><b>8 features</b> known after the first term: first-term grade, past failures, absences, study time, going out, wants higher education, school support, free time.</p></div>
 </div><div class="foot">Data: Cortez (2008), UCI Machine Learning Repository, doi:10.24432/C5TG7T, CC BY 4.0</div></section>
 
 <section class="s"><div class="top"><h2>The model: logistic regression, trained in plaintext by the service</h2><span class="sec">3 · CASE STUDY</span></div>
 <div class="body g2">
 <div><div class="eq" style="font-size:24px">risk = σ( w · x + b )</div>
-<ul style="margin-top:16px"><li><b>x</b>: the 8 standardised features of one student</li><li><b>w, b</b>: weights and bias, learned by the service</li><li><b>σ</b>: the sigmoid, which turns a score into a probability</li></ul>
-<div class="g2" style="display:grid;gap:12px;margin-top:12px"><div class="stat"><div class="big">83.5%</div><div class="lbl">accuracy on 79 held-out students</div></div><div class="stat"><div class="big">65.4%</div><div class="lbl">of at-risk students found (recall)</div></div></div></div>
+<ul class="sm" style="margin-top:12px"><li><b>x</b>: the 8 features of one student, each scaled as (value − average) ÷ spread</li><li><b>w, b</b>: weights and bias, learned by the service; z = w · x + b is a raw score</li><li><b>σ</b>: the sigmoid, an S-curve that turns any score into a chance between 0 and 1</li></ul>
+<div class="mono" style="font-size:14.5px;background:var(--zone);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-top:8px">One test student: first-term grade 6 → −1.46 × −2.81 = +4.12 …<br>z = 1.90 → risk 0.87 → <b>flagged</b> (actual final grade: 0)</div>
+<div class="g2" style="display:grid;gap:12px;margin-top:10px"><div class="stat"><div class="big">66 / 79</div><div class="lbl">decisions correct (accuracy 83.5%)</div></div><div class="stat"><div class="big">17 / 26</div><div class="lbl">struggling students caught (recall 65.4%)</div></div></div></div>
 <div class="p"><h3>Why the sigmoid needs special care</h3>
-<p class="sm">FHE offers only addition and multiplication. σ(z) = 1 / (1 + e<sup>−z</sup>) is <b>not a polynomial</b>.</p>
-<p class="sm">So the server evaluates a <b>degree-27 polynomial approximation</b> of σ on [−12, 12] (a Chebyshev series, OpenFHE's <code>EvalLogistic</code>).</p>
-<p class="sm" style="margin-bottom:0">It costs about 5 levels of the budget, and introduces errors around the 4th decimal place.</p></div>
+<p class="sm">FHE can only add and multiply, but σ(z) = 1 / (1 + e<sup>−z</sup>) needs e<sup>−z</sup> and a division.</p>
+<p class="sm">So the server uses a <b>polynomial that closely follows the S-curve</b> between −12 and 12 (every student's score falls inside). A polynomial is only additions and multiplications.</p>
+<p class="sm">Reaching powers up to z<sup>27</sup> by repeated squaring takes <b>5 rounds</b> of multiplication, so it costs <b>5 levels</b>. Error: about 0.0005.</p>
+<p class="sm mut" style="margin-bottom:0;font-size:14px">Technically: degree-27 Chebyshev approximation, OpenFHE <code>EvalLogistic</code></p></div>
 </div><div class="foot">Training: scikit-learn, 80/20 stratified split · case_study/model.py</div></section>
 
 <section class="s"><div class="top"><h2>The encrypted pipeline: the whole class in one ciphertext</h2><span class="sec">3 · CASE STUDY</span></div>
